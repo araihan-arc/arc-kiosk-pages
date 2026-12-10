@@ -8,16 +8,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <!--
-  Carlton Hotel Singapore x Amity Robotics — AI-assisted check-in / check-out PROOF OF CONCEPT.
-  Everything here is SIMULATED: fictional guests, a dummy PMS kept in this browser, no real
-  payments, no real emails, no real ID capture. Nothing is sent to any hotel system.
+  Carlton Hotel Singapore x Amity Robotics — AI-assisted check-in / check-out PROOF OF CONCEPT (v2: mobile handoff).
+  Everything here is SIMULATED: fictional guests, a dummy PMS kept in this browser, no real payments,
+  no real emails, no real ID capture, no real room keys. Nothing is sent to any hotel system.
 
-  URLs (one file, three modes):
+  URLs (one file):
     index.html?mode=checkin    guest card, opened by the "Hotel Check-in" KM entry
     index.html?mode=checkout   guest card, opened by the "Hotel Check-out" KM entry
-    index.html?mode=staff      simulated front-desk view (laptop / tablet)
+    index.html?mode=staff      simulated front-desk view + demo hotel capabilities (presets A/B/C)
+    index.html?mode=mobile&task=identity|payment|key|all&session=…   guest phone portal (opened by QR)
     index.html                 launcher + demo data + notes (browser testing only)
-  Optional: &view=kiosk | &view=m (force layout) · &timeout=90 (inactivity seconds, guest modes)
+  Optional: &view=kiosk | &view=m · &timeout=90 · &preset=a|b|c
+  Presenter panel on the kiosk: tap the Carlton logo three times.
 
   Styling follows carlton-itinerary/index.html (same palette, fonts, logo, kiosk/mobile switch).
 -->
@@ -88,7 +90,7 @@ p.lead{margin:0 0 18px;color:var(--ink2);line-height:1.5}
 .folio{width:100%;border-collapse:collapse}.folio td{padding:10px 0;border-bottom:1px solid var(--paper)}.folio td.a{text-align:right;white-space:nowrap;font-weight:600}
 .folio tr.tot td{border:0;padding-top:14px;font-weight:700;color:var(--plum);font-size:1.1em}
 .codes{display:flex;gap:10px;margin:4px 0 14px}.codes span{width:64px;height:76px;border:1.5px solid var(--line);border-radius:14px;background:#fff;display:grid;place-items:center;font:700 2em var(--sans);color:var(--plum)}.codes span.on{border-color:var(--plum)}
-.qrrow{display:flex;gap:18px;align-items:center}.qrbox{background:#fff;padding:10px;border-radius:12px;border:1px solid var(--line);flex:none;line-height:0}
+.qrrow{display:flex;gap:18px;align-items:center}.qrbox{background:#fff;padding:16px;border-radius:12px;border:1px solid var(--line);flex:none;line-height:0}
 .spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--paper);border-top-color:var(--plum);animation:sp 1s linear infinite;margin:30px auto 14px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .center{text-align:center}
@@ -156,6 +158,34 @@ code{background:var(--paper);border-radius:6px;padding:1px 6px;font-size:.92em;o
 .doc p,.doc li{line-height:1.55;color:var(--ink)}
 .copy{float:right;font-size:12px;font-weight:700;color:var(--plum);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--card)}
 pre.box{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:0 0 12px}
+
+/* ---- v2: mobile handoff, presets, presenter controls ---- */
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 4px}
+.status div{background:var(--ivory);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.3}
+.status div b{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:3px}
+.status .ok{color:var(--ok);font-weight:700}.status .wait{color:var(--warn);font-weight:700}.status .no{color:var(--bad);font-weight:700}.status .na{color:var(--muted);font-weight:600}
+.waitrow{display:flex;align-items:center;gap:12px;margin:14px 0 0}
+.dotp{width:14px;height:14px;border-radius:50%;background:var(--blush);animation:pulse 1.4s ease-in-out infinite;flex:none}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.pres{margin-top:16px;border:1.5px dashed var(--warn);border-radius:14px;padding:12px 14px;background:#FFFBF4}
+.pres .h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--warn);margin-bottom:8px}
+.pres .row{display:flex;flex-wrap:wrap;gap:8px}
+.pres button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px;color:var(--ink)}
+html.k .pres button{font-size:15px;padding:10px 16px}
+.linkbox{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--paper);border-radius:8px;padding:8px 10px;word-break:break-all;margin-top:8px}
+.keycard{border-radius:20px;padding:22px 24px;color:var(--paper);background:linear-gradient(140deg,#4A3A6B,#372B4F 55%,#2A2039);box-shadow:var(--shadow-lg);position:relative;overflow:hidden;margin:6px 0 14px}
+.keycard::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(196,163,151,.22)}
+.keycard .r{font-family:var(--serif);font-size:2.2em;line-height:1}
+.keycard small{display:block;opacity:.75;margin-top:6px}
+.passport{width:100%;max-width:340px;aspect-ratio:1.42;border-radius:14px;border:2px dashed var(--blush);background:repeating-linear-gradient(135deg,#F3EEE9,#F3EEE9 10px,#EFE9E3 10px,#EFE9E3 20px);display:grid;place-items:center;color:var(--ink2);font-weight:600;text-align:center;padding:14px;margin:4px 0 14px}
+.presets{display:grid;gap:8px}
+.presets button{text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;font-weight:600}
+.presets button[aria-pressed=true]{border-color:var(--plum);background:#F3F0F6}
+.presets small{display:block;color:var(--muted);font-weight:500;margin-top:2px}
+.togs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px;margin-top:12px}
+.wl{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}.wl td,.wl th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}.wl th{color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.mob{max-width:520px}
+.opt>span.ok{color:var(--ok);font-weight:700;flex:none}.opt>span.wait{color:var(--warn);font-weight:700;flex:none}.opt>span.no{color:var(--bad);font-weight:700;flex:none}.opt>span.na{color:var(--muted);font-weight:600;flex:none}
 </style>
 </head>
 <body>
@@ -170,88 +200,85 @@ pre.box{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
 <div class="osk hide" id="osk"></div>
 <div class="ov hide" id="idle"><div class="box"><h1 class="t" style="font-size:30px">Are you still there?</h1><p class="lead">For your privacy, this screen will reset in <b id="idleN">15</b> seconds.</p><button class="btn" id="idleStay" type="button">I’m still here</button></div></div>
 
+<div class="ov hide" id="presenter"><div class="box" style="text-align:left;max-height:90vh;overflow:auto"></div></div>
 <template id="doc"><div class="doc">
 <h1 class="t" style="font-size:38px">Clara check-in &amp; check-out · proof of concept</h1>
-<p class="lead">AI-assisted registration with a front-desk handoff, plus express check-out, running as a KM Interactive card on Carlton’s current ARC Base. Everything is simulated.</p>
+<p class="lead">AI concierge + interactive kiosk + mobile handoff + hotel system integration, on Carlton’s current ARC Base. Reception stays available as a fallback. Everything is simulated; mobile ID, mobile payment and digital keys are not confirmed by Carlton or Amity Product.</p>
 <p>{LINKS}</p>
+<p class="note">Current demo preset on this browser: <b>{PRESET}</b>. Change it in the front-desk view, or on the kiosk by tapping the Carlton logo three times.</p>
 
 <h3>Demo data <span class="sim">Fictional</span></h3>
 <div class="scroll"><table class="t"><thead><tr><th>Scenario</th><th>Reference / room</th><th>Last name</th><th>Status now</th></tr></thead><tbody id="demoRows"></tbody></table></div>
-<p>Verification code for every guest: <code>2468</code>. Any other reference (e.g. <code>CTL-99999</code>) shows “booking not found”. Reset the data from the front-desk view between demos; tick “Simulate booking system outage” there to show the outage screens.</p>
+<p>Verification code for every guest: <code>2468</code>. Any other reference (e.g. <code>CTL-99999</code>) shows “booking not found”. Reset the data from the front-desk view between demos.</p>
 
-<h3>URLs for the KM Interactive column</h3>
-<pre class="box">Check-in:  {BASE}?mode=checkin
-Check-out: {BASE}?mode=checkout
-Front desk (laptop / tablet, not a KM): {BASE}?mode=staff</pre>
-<p>Kiosk layout switches on automatically at 760 px and wider, as in Smart Itinerary; add <code>&amp;view=kiosk</code> to force it. Inactivity reset: 90 s by default, <code>&amp;timeout=60</code> to change.</p>
+<h3>Three demonstration presets</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Preset</th><th>Clara (kiosk)</th><th>Guest’s phone</th><th>Reception</th></tr></thead><tbody>
+<tr><td>A · Reception-assisted</td><td>Find booking, verify, confirm, register, requests</td><td>—</td><td>ID, deposit, check-in, physical key</td></tr>
+<tr><td>B · Mobile-assisted (default)</td><td>Same</td><td>Passport check, deposit / payment</td><td>Physical key only</td></tr>
+<tr><td>C · Fully digital</td><td>Same, then completes check-in</td><td>Passport, payment, digital key (simulated)</td><td>Fallback only</td></tr>
+</tbody></table></div>
+<p>Each capability (mobile ID, mobile payment, digital key, physical key, express check-out, rooms ready, deposit, staff ID check) can also be switched individually in the front-desk view. Add <code>&amp;preset=a</code>, <code>b</code> or <code>c</code> to any URL to load a preset on that browser.</p>
 
-<h3>How the handoff reaches reception in this demo</h3>
-<p>The dummy PMS lives in the browser’s storage, so the kiosk and a reception laptop do not share it. The completion screen therefore shows a QR: scanning it opens the front-desk view with that guest’s registration already filled in. On the same browser (e.g. testing on one laptop with two tabs) the front-desk view updates by itself. Neither is a live sync; production would write to Carlton’s PMS.</p>
+<h3>Testing the phone handoff with a real smartphone</h3>
+<ol>
+<li>Open check-in on the kiosk (or a laptop), use <b>CTL-10286 / Tan</b>, code <b>2468</b>, preset B.</li>
+<li>At “Continue on your phone”, scan the QR with a phone. The phone opens the guest portal for that session: passport (simulated capture + selfie) and deposit (simulated). It works on its own.</li>
+<li>The phone cannot update the kiosk: GitHub Pages has no backend. On the kiosk, use the <b>Presenter only</b> buttons (“ID verified”, “Payment received”) to show what the phone would send back. Then continue.</li>
+<li>To see real automatic updates, open the QR link in a second tab of the <b>same browser</b>: completing it there updates the kiosk tab by itself.</li>
+<li>If the guest has no phone, doesn’t want to use it or the QR won’t scan: “Can’t scan the code?” shows the link, and “I’ll finish at reception” hands over with a reference.</li>
+</ol>
+
+<h3>What genuinely works, and what is simulated</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Works for real</th><th>Simulated</th></tr></thead><tbody>
+<tr><td>All screens, touch flow, on-screen keyboard, session reset and inactivity timeout</td><td>The hotel system (dummy PMS in this browser)</td></tr>
+<tr><td>Scannable QR codes that open the phone portal on any smartphone</td><td>SMS code, passport capture, face match and verification result</td></tr>
+<tr><td>Kiosk ↔ phone status sync on the same browser (two tabs)</td><td>Kiosk ↔ separate phone sync (presenter buttons stand in)</td></tr>
+<tr><td>Front-desk view updates on the same browser; handoff QR copies a guest’s status to another device</td><td>Payment, deposit hold, invoice email and digital key — no card data, no email, no credential</td></tr>
+<tr><td>Duplicate-payment guard and “never checked in while something mandatory is open”</td><td>Hotel capabilities (presets are demonstrations, not Carlton’s setup)</td></tr>
+</tbody></table></div>
+<p>No real passport images, ID numbers, faces, card numbers or guest data are collected, and QR codes carry only a session code, task and amount.</p>
+
+<h3>Two ways to build it for real</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Approach</th><th>How</th><th>Good when</th></tr></thead><tbody>
+<tr><td>1 · Hotel APIs inside Clara’s workflow</td><td>Amity calls the PMS / Duve, ID-verification, payment and key APIs; Clara’s phone page and kiosk share a session through an Amity backend</td><td>Carlton wants one Clara-branded journey</td></tr>
+<tr><td>2 · Hand off to the hotel’s existing mobile portal</td><td>Clara finds the booking, then passes a secure, single-use session link into the hotel’s own online check-in (e.g. Duve’s contactless flow); status comes back by webhook or polling</td><td>The hotel already runs ID, payment and keys there; nothing is rebuilt</td></tr>
+</tbody></table></div>
+<p>Toggle “Hand off to the hotel’s own mobile portal” in the front-desk view to show approach 2 on the kiosk and phone. Reference journeys: Duve’s contactless online check-in (QR on arrival → ID, registration, payment → room and key released when ready) and Marina Bay Sands’ Smart Hotel app (passport + selfie on the phone, digital key active once the room is ready, front desk as alternative).</p>
+
+<h3>For production: what makes kiosk ↔ phone real</h3>
+<ul>
+<li>A small backend session service: the kiosk creates a session, the QR carries a short-lived, single-use token, never guest data.</li>
+<li>The phone completes steps against hotel APIs; results reach the kiosk by callback/webhook or by the kiosk polling the session.</li>
+<li>Idempotent payment calls and status checks before any retry; sessions expire and are purged.</li>
+</ul>
+
+<h3>APIs and dependencies to confirm</h3>
+<ul>
+<li><b>PMS / Duve:</b> reservation lookup, eligibility, registration write-back, room status, check-in / check-out, folio, invoice.</li>
+<li><b>ID verification:</b> passport capture and face match (Duve module or a provider); whether it satisfies Carlton’s registration rules.</li>
+<li><b>Payments:</b> hosted payment session, pre-authorisation / capture / release, status callback.</li>
+<li><b>Door locks:</b> mobile-key support and issue / revoke API; otherwise physical cards at reception.</li>
+<li><b>Messaging:</b> verification code and invoice delivery.</li>
+<li><b>Amity:</b> session backend, front-desk view or PMS notification, log redaction during sensitive steps.</li>
+</ul>
+
+<h3>URLs</h3>
+<pre class="box">Check-in (KM):  {BASE}?mode=checkin&amp;view=kiosk
+Check-out (KM): {BASE}?mode=checkout&amp;view=kiosk
+Front desk:     {BASE}?mode=staff
+Phone portal:   {BASE}?mode=mobile&amp;task=identity|payment|key|all&amp;session=…</pre>
 
 <h3>KM entries <button type="button" class="copy" data-copy="km">Copy</button></h3>
-<pre class="box" id="km">ENTRY 1 — Title: Hotel Check-in
-Content: Clara can help guests start their check-in. Guests find their reservation, confirm their stay and complete registration on screen, then go to reception for the ID check, deposit and room key.
-Clara’s opening line: "Of course. Let’s get your check-in started — please follow the steps on the screen."
-Interactive URL: {BASE}?mode=checkin
-Example questions:
-  EN  I'd like to check in · Can you help me check in? · I have a reservation · I just arrived
-  ZH  我要办理入住 · 可以帮我办理入住吗？
-  JA  チェックインしたいです · チェックインを手伝ってもらえますか？
-  FR  Je voudrais faire mon enregistrement · Pouvez-vous m’aider à m’enregistrer ?
+<pre class="box" id="km">ENTRY 1 — Title: Clara Check-in Assistance
+Interactive URL: {BASE}?mode=checkin&amp;view=kiosk
+ENTRY 2 — Title: Clara Express Check-out
+Interactive URL: {BASE}?mode=checkout&amp;view=kiosk
+(Descriptions, tags and sample questions unchanged.)</pre>
 
-ENTRY 2 — Title: Hotel Check-out
-Content: Clara can help guests check out. Guests review their bill; if nothing is left to pay they can complete express check-out. Guests with a balance or a question are directed to reception.
-Clara’s opening line: "Certainly. Let’s get you checked out — please follow the steps on the screen."
-Interactive URL: {BASE}?mode=checkout
-Example questions:
-  EN  I'd like to check out · Can I do express check-out? · I want to settle my bill
-  ZH  我要退房 · 可以快速退房吗？
-  JA  チェックアウトしたいです · エクスプレスチェックアウトはできますか？
-  FR  Je voudrais régler ma note · Je souhaite quitter la chambre
-
-Note: Carlton's kiosk languages are English, Chinese, Japanese and French, so the example questions use those (not Indonesian). Keep check-in and check-out wording distinct. Informational questions ("What time is check-out?") should keep answering from the normal KM, not open the card — test this.</pre>
-
-<h3>What Clara says at each step</h3>
-<div class="scroll"><table class="t"><thead><tr><th>Step</th><th>Suggested Clara line</th></tr></thead><tbody>
-<tr><td>Find booking</td><td>“Please enter your booking reference and last name. It’s in your confirmation email.”</td></tr>
-<tr><td>Verify</td><td>“I’ve sent a short code to your phone, just to make sure it’s you.”</td></tr>
-<tr><td>Your stay</td><td>“Here’s your reservation. Does everything look right?”</td></tr>
-<tr><td>Room not ready</td><td>“Your room is still being prepared. We can finish your registration now, and reception can keep your luggage.”</td></tr>
-<tr><td>Details / requests</td><td>“I’ve filled in what we have. Anything we can prepare for you, like extra pillows?”</td></tr>
-<tr><td>Done</td><td>“You’re all set. Please head to reception with your reference — they already have your details.”</td></tr>
-<tr><td>Check-out bill</td><td>“Here’s your bill. Let me know if anything looks wrong.”</td></tr>
-<tr><td>Express check-out</td><td>“You’re checked out. Please leave your room card at reception. Safe travels!”</td></tr>
-</tbody></table></div>
-<p>Whether Clara can follow the card’s steps (two-way events like “reservation found”) depends on the ARC app and must be confirmed with Product. The card works on its own by touch either way.</p>
-
-<h3>Dummy API → future Carlton integration</h3>
-<div class="scroll"><table class="t"><thead><tr><th>Simulated here</th><th>Real system later</th><th>Used in</th></tr></thead><tbody>
-<tr><td>lookupReservation / lookupInHouse</td><td>PMS reservation search</td><td>Find booking / stay</td></tr>
-<tr><td>verify (code 2468)</td><td>Verification method agreed with Carlton (SMS / email code)</td><td>Verify</td></tr>
-<tr><td>roomStatus</td><td>PMS room / housekeeping status</td><td>Room</td></tr>
-<tr><td>submitRegistration</td><td>PMS guest profile + registration; front-desk notification</td><td>Review, Done</td></tr>
-<tr><td>assist</td><td>Front-desk alert with reference</td><td>All exceptions</td></tr>
-<tr><td>pay (simulated)</td><td>Payment gateway hosted page + PMS posting</td><td>Settle</td></tr>
-<tr><td>checkout</td><td>PMS check-out + housekeeping update</td><td>Check out</td></tr>
-<tr><td>invoice</td><td>PMS invoice + email delivery</td><td>Invoice</td></tr>
-<tr><td>staffDo / importHandoff</td><td>Carlton’s PMS screens or a staff dashboard</td><td>Front desk</td></tr>
-</tbody></table></div>
-
-<h3>Software and hardware per screen (Phase 1)</h3>
-<p>All guest steps use only the ARC Base touchscreen. ID check, deposit / payment terminal and room keys stay with reception; passport scanner, payment terminal and key encoder are later options, not part of this demo.</p>
-
-<h3>Publishing</h3>
-<ol><li>Upload this folder (<code>carlton-selfservice/index.html</code>) to <code>araihan-arc/arc-kiosk-pages</code>.</li><li>Open <code>{BASE}</code> in a browser and run one check-in and one check-out.</li><li>Paste the two URLs into the internal demo account’s KM entries (not the live Carlton account).</li></ol>
-
-<h3>Test on the kiosk</h3>
-<ul><li>Saying “I’d like to check in” / “check out” opens the right card; “What time is check-out?” does not.</li><li>Card size, on-screen keyboard and buttons are comfortable; nothing is cut off.</li><li>No microphone or audio conflict while the card is open; Clara’s behaviour while it is open.</li><li>Done closes or resets the card; the next guest sees an empty form; inactivity reset works.</li><li>Booking A completes registration; the QR opens the record on the front-desk laptop.</li><li>Room 1208 completes express check-out; room 0915 goes through payment or to reception.</li><li>Outage toggle, wrong code, not-found and group booking show the right recovery path.</li></ul>
-
-<h3>Live demo script (about 5 minutes)</h3>
-<ol><li>Say “Hi Clara, I’d like to check in.” The card opens.</li><li>Use CTL-10286 / Tan, code 2468; confirm, add 2 keys and extra pillows, submit.</li><li>Scan the QR with the reception laptop: the record shows what Clara completed and what is left. Tick ID, deposit, room, keys, then complete check-in.</li><li>Say “I’d like to check out.” Room 1208 / Lim: zero balance, express check-out, invoice.</li><li>Show room 0915 / Sato with a balance going to reception, and the outage screen.</li></ol>
-
-<h3>Assumptions to confirm</h3>
-<ul><li>KM Interactive opens a hosted URL inside the ARC app at a usable size, with storage and network access.</li><li>ARC.close() is called on Done only if the kiosk provides it; otherwise the card resets.</li><li>Carlton’s PMS, verification method, deposit policy, registration rules and invoice process are unknown; all flows here are proposals.</li></ul>
+<h3>Demo script (about 6 minutes)</h3>
+<ol><li>Preset B. “Hi Clara, I’d like to check in.” CTL-10286 / Tan, 2468, confirm, 2 keys, submit.</li><li>Scan the QR with a phone: passport + deposit on the phone. On the kiosk tap “ID verified” and “Payment received” (presenter). Checked in; key at reception.</li><li>Front desk: one task left, the key. Switch to preset A and repeat to show four desk tasks; preset C to show none and the digital key.</li><li>“I’d like to check out.” Room 0915 / Sato: pay the balance on the phone, express check-out, invoice.</li><li>Show CTL-10287 / Wong (room not ready) and the outage switch.</li></ol>
 </div></template>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (function(){
@@ -261,39 +288,73 @@ var Q=new URLSearchParams(location.search);
 var MODE=(Q.get("mode")||"").toLowerCase();
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
-/* ---------- layout mode: ?view= forces it, otherwise width decides (as Smart Itinerary) ---------- */
-(function(){var v=(Q.get("view")||"").toLowerCase();var k=v==="kiosk"||v==="k",m=v==="m"||v==="mobile"||v==="phone";
- if(!k&&!m){m=window.innerWidth<760;k=!m}document.documentElement.classList.toggle("k",k);document.documentElement.classList.toggle("m",m)})();
+/* ---------- layout: ?view= forces it, otherwise width decides (as Smart Itinerary). Mobile portal is always phone layout. ---------- */
+(function(){var v=(Q.get("view")||"").toLowerCase();var k=v==="kiosk"||v==="k",m=v==="m"||v==="mobile"||v==="phone"||MODE==="mobile";
+ if(!k&&!m){m=window.innerWidth<760;k=!m}if(MODE==="mobile"){k=false;m=true}document.documentElement.classList.toggle("k",k);document.documentElement.classList.toggle("m",m)})();
 var KIOSK=document.documentElement.classList.contains("k");
 
 /* =====================================================================
-   DUMMY PMS — fictional records kept in this browser (localStorage, with
-   an in-memory fallback). Dates are stored as day offsets from today so
-   the demo never expires. Replace SimPMS with real Carlton APIs later.
+   DEMO HOTEL CAPABILITIES — three presets, editable in the front-desk
+   view (and via the hidden presenter panel: tap the Carlton logo 3x).
+   These are demonstration settings, NOT Carlton's confirmed setup.
    ===================================================================== */
-var KEY="carlton-selfservice-demo-v1";
-function seed(){return{flags:{outage:false},log:[],recs:[
- {id:"A",ref:"CTL-10286",first:"James",last:"Tan",title:"Mr",arr:0,dep:3,type:"Deluxe Room",guests:2,breakfast:true,nat:"Singapore",phone:"4242",email:"james.tan@example.com",ready:true,payment:"Prepaid",deposit:"Security deposit at reception",balance:0,status:"Reserved",reg:"Not started",note:"A · room ready, prepaid"},
- {id:"B",ref:"CTL-10287",first:"Mei Ling",last:"Wong",title:"Ms",arr:0,dep:2,type:"Premier Room",guests:1,breakfast:false,nat:"Malaysia",phone:"1180",email:"meiling.w@example.com",ready:false,payment:"Prepaid",deposit:"Security deposit at reception",balance:0,status:"Reserved",reg:"Not started",note:"B · room not ready"},
- {id:"C",ref:"CTL-10288",first:"Sophie",last:"Martin",title:"Ms",arr:0,dep:4,type:"Deluxe Room",guests:2,breakfast:true,nat:"France",phone:"7731",email:"s.martin@example.com",ready:true,payment:"Pay at hotel",deposit:"Room charges + deposit at reception",balance:880,status:"Reserved",reg:"Not started",note:"C · payment outstanding"},
- {id:"G",ref:"CTL-10289",first:"Wei",last:"Chen",title:"Mr",arr:0,dep:2,type:"Deluxe Room × 3 (group)",guests:6,breakfast:true,nat:"China",phone:"5096",email:"chen.wei@example.com",ready:true,payment:"Company billing",deposit:"Per group contract",balance:0,group:true,status:"Reserved",reg:"Not started",note:"G · group, staff assistance"},
- {id:"D",ref:"CTL-10270",first:"Daniel",last:"Lim",title:"Mr",arr:-3,dep:0,type:"Deluxe Room",guests:1,breakfast:true,nat:"Singapore",phone:"6610",email:"d.lim@example.com",ready:true,roomNo:"1208",payment:"Prepaid",deposit:"Released at check-out",status:"In-house",reg:"Completed",
+var PRESETS={
+ A:{name:"A · Reception-assisted",desc:"Clara handles registration; reception does ID, deposit and room keys.",cfg:{mobileId:false,mobilePay:false,digitalKey:false,physicalKey:true,express:true,roomsReady:true,deposit:true,staffVerify:true,portal:"clara"}},
+ B:{name:"B · Mobile-assisted",desc:"Clara registers; the guest’s phone does ID and payment; reception hands over the physical key.",cfg:{mobileId:true,mobilePay:true,digitalKey:false,physicalKey:true,express:true,roomsReady:true,deposit:true,staffVerify:false,portal:"clara"}},
+ C:{name:"C · Fully digital",desc:"Clara and the guest’s phone do everything, including a simulated digital key.",cfg:{mobileId:true,mobilePay:true,digitalKey:true,physicalKey:false,express:true,roomsReady:true,deposit:true,staffVerify:false,portal:"clara"}}
+};
+var CAPS=[["mobileId","Mobile ID verification supported"],["mobilePay","Mobile payment supported"],["digitalKey","Digital room key supported"],["physicalKey","Physical room key collection required"],["express","Express check-out supported"],["roomsReady","Rooms ready (off = every arriving room not ready)"],["deposit","Security deposit required"],["staffVerify","Staff must still check the original ID"]];
+
+/* =====================================================================
+   DUMMY PMS — fictional records in this browser (localStorage, with an
+   in-memory fallback). Dates are day offsets from today so the demo never
+   expires. Replace SimPMS with real hotel APIs later.
+   ===================================================================== */
+var KEY="carlton-selfservice-demo-v2";
+function seed(){return{preset:"B",cfg:JSON.parse(JSON.stringify(PRESETS.B.cfg)),flags:{outage:false},log:[],recs:[
+ {id:"A",ref:"CTL-10286",first:"James",last:"Tan",title:"Mr",arr:0,dep:3,type:"Deluxe Room",guests:2,breakfast:true,nat:"Singapore",phone:"4242",email:"james.tan@example.com",ready:true,payment:"Prepaid",balance:0,depositAmt:200,status:"Reserved",note:"A · room ready, prepaid"},
+ {id:"B",ref:"CTL-10287",first:"Mei Ling",last:"Wong",title:"Ms",arr:0,dep:2,type:"Premier Room",guests:1,breakfast:false,nat:"Malaysia",phone:"1180",email:"meiling.w@example.com",ready:false,payment:"Prepaid",balance:0,depositAmt:200,status:"Reserved",note:"B · room not ready"},
+ {id:"C",ref:"CTL-10288",first:"Sophie",last:"Martin",title:"Ms",arr:0,dep:4,type:"Deluxe Room",guests:2,breakfast:true,nat:"France",phone:"7731",email:"s.martin@example.com",ready:true,payment:"Pay at hotel",balance:880,depositAmt:200,status:"Reserved",note:"C · room charges + deposit due"},
+ {id:"G",ref:"CTL-10289",first:"Wei",last:"Chen",title:"Mr",arr:0,dep:2,type:"Deluxe Room × 3 (group)",guests:6,breakfast:true,nat:"China",phone:"5096",email:"chen.wei@example.com",ready:true,payment:"Company billing",balance:0,depositAmt:0,group:true,status:"Reserved",note:"G · group, staff assistance"},
+ {id:"D",ref:"CTL-10270",first:"Daniel",last:"Lim",title:"Mr",arr:-3,dep:0,type:"Deluxe Room",guests:1,breakfast:true,nat:"Singapore",phone:"6610",email:"d.lim@example.com",ready:true,roomNo:"1208",payment:"Prepaid",status:"In-house",reg:"Submitted",idS:"Verified",
   folio:[["Room charges, 3 nights","Prepaid",0],["Breakfast","Included",0]],paid:0,note:"D · express check-out, zero balance"},
- {id:"E",ref:"CTL-10271",first:"Yuki",last:"Sato",title:"Ms",arr:-2,dep:0,type:"Premier Room",guests:2,breakfast:false,nat:"Japan",phone:"3357",email:"yuki.sato@example.com",ready:true,roomNo:"0915",payment:"Prepaid",deposit:"Released at check-out",status:"In-house",reg:"Completed",
+ {id:"E",ref:"CTL-10271",first:"Yuki",last:"Sato",title:"Ms",arr:-2,dep:0,type:"Premier Room",guests:2,breakfast:false,nat:"Japan",phone:"3357",email:"yuki.sato@example.com",ready:true,roomNo:"0915",payment:"Prepaid",status:"In-house",reg:"Submitted",idS:"Verified",
   folio:[["Room charges, 2 nights","Prepaid",0],["Dining, in-room",null,54.20],["Minibar",null,14.00],["Laundry",null,18.20]],paid:0,note:"E · incidentals outstanding"}
 ]}}
 var mem=null;
 function load(){try{var s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return mem||(mem=seed())}
 function save(d){mem=d;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 var STORAGE_OK=(function(){try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return true}catch(e){return false}})();
+function cfg(){return load().cfg}
+function applyPreset(p){var d=load();if(!PRESETS[p])return;d.preset=p;d.cfg=JSON.parse(JSON.stringify(PRESETS[p].cfg));save(d)}
+(function(){var p=(Q.get("preset")||"").toUpperCase();if(PRESETS[p])applyPreset(p)})();
 function balanceOf(r){if(r.folio){var s=0;r.folio.forEach(function(l){s+=l[2]||0});return Math.max(0,Math.round((s-(r.paid||0))*100)/100)}return r.balance||0}
+function dueOf(r,c){c=c||cfg();if(r.payS==="Paid"||r.payS==="Paid at reception")return 0;return (r.balance||0)+(c.deposit?(r.depositAmt||0):0)}
 function money(n){return "S$ "+Number(n).toFixed(2)}
 function day(off,opt){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+off);return d.toLocaleDateString("en-SG",opt||{weekday:"short",day:"numeric",month:"short"})}
 function now(){return new Date().toLocaleString("en-SG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
 function code(p){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s=p+"-";for(var i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
-function log(d,r,t,who){d.log.unshift({t:now(),ref:r.ref,msg:t,who:who||"Clara"});d.log=d.log.slice(0,60)}
+function log(d,r,t,who){d.log.unshift({t:now(),ref:r?r.ref:"—",msg:t,who:who||"Clara"});d.log=d.log.slice(0,80)}
+function rec(d,id){return d.recs.find(function(x){return x.id===id})}
+function isReady(r,c){return !!r.ready&&(c||cfg()).roomsReady}
 
-var SimPMS={ /* every call is async, like a real API; failures come back as {code} */
+/* Front-desk work still open for a guest, derived from status — so nothing is typed twice. */
+function pending(r,c){c=c||cfg();var L=[];
+ if(r.status==="In-house"||r.status==="Checked out"){
+  if(r.needsHelp)L.push("Assist guest: "+r.needsHelp);
+  if(r.status==="In-house"&&r.handoff){if(balanceOf(r)>0)L.push("Collect outstanding balance");L.push("Complete check-out")}
+  return L}
+ if(r.needsHelp)L.push("Assist guest: "+r.needsHelp);
+ if(r.reg!=="Submitted")L.push("Complete registration with the guest");
+ if(r.idS!=="Verified"||(c.staffVerify&&!r.idDesk))L.push("Verify original ID");
+ var due=dueOf(r,c);if(due>0)L.push("Collect payment / deposit ("+money(due)+")");
+ if(!isReady(r,c))L.push("Room to be ready");
+ if(r.status!=="Checked in")L.push("Complete check-in");
+ if(!c.digitalKey||c.physicalKey){if(r.keyS!=="Physical key issued")L.push("Issue "+((r.prefs&&r.prefs.keys)||1)+" physical room key"+(((r.prefs&&r.prefs.keys)||1)>1?"s":""))}
+ return L}
+var BEFORE_CI=/^(Complete registration|Verify original ID|Collect payment|Room to be ready|Assist guest)/;
+
+var SimPMS={ /* every call is async like a real API; failures come back as {code} */
  _wait:function(ms){return new Promise(function(r){setTimeout(r,ms||650)})},
  _up:function(){var d=load();if(d.flags.outage)throw{code:"PMS_UNAVAILABLE"};return d},
  lookupReservation:function(ref,last){return this._wait().then(function(){var d=SimPMS._up();
@@ -303,56 +364,80 @@ var SimPMS={ /* every call is async, like a real API; failures come back as {cod
   var r=d.recs.find(function(x){return x.roomNo===room.trim()&&x.last.toUpperCase()===last.trim().toUpperCase()&&x.status==="In-house"});
   if(!r)throw{code:"NOT_FOUND"};return{id:r.id,phone:r.phone}})},
  verify:function(id,c){return this._wait(500).then(function(){if(c!=="2468")throw{code:"BAD_CODE"};return true})},
- get:function(id){var r=load().recs.find(function(x){return x.id===id});return r?JSON.parse(JSON.stringify(r)):null},
- roomStatus:function(id){return this._wait(900).then(function(){var d=SimPMS._up();return d.recs.find(function(x){return x.id===id}).ready})},
- submitRegistration:function(id,reg,prefs){return this._wait(1100).then(function(){var d=SimPMS._up();var r=d.recs.find(function(x){return x.id===id});
-  if(r.handoff&&r.reg==="Submitted by Clara")return{dup:true,handoff:r.handoff};
-  r.reg="Submitted by Clara";r.status=r.ready?"Ready for front desk":"Registered · room pending";
-  r.regData=reg;r.prefs=prefs;r.submittedAt=now();
-  var pend=["Verify original identification"];if(r.balance>0)pend.push("Collect room charges ("+money(r.balance)+") and deposit");else pend.push("Collect security deposit");
-  if(!r.ready)pend.push("Room to be ready");pend.push("Assign room number","Issue "+prefs.keys+" room key"+(prefs.keys>1?"s":""),"Complete final check-in");
-  r.handoff={ref:code("FD"),type:"Check-in",at:now(),pending:pend,done:[]};log(d,r,"Registration submitted, handoff "+r.handoff.ref);save(d);return{dup:false,handoff:r.handoff}})},
- assist:function(id,reason,kind){return this._wait(500).then(function(){var d=load();var r=d.recs.find(function(x){return x.id===id});if(!r)return{ref:code("FD")};
-  if(!r.handoff||r.handoff.type==="Check-in"||r.handoff.reason!==reason){var pend=["Assist guest: "+reason];if(kind==="Check-out"){if(balanceOf(r)>0)pend.push("Collect outstanding balance");pend.push("Complete check-out")}
-   r.handoff={ref:code("FD"),type:kind||"Assistance",at:now(),reason:reason,pending:pend,done:[]};}
-  r.needsHelp=reason;log(d,r,"Front desk assistance requested: "+reason);save(d);return r.handoff})},
- pay:function(id,ok,txn){return this._wait(1300).then(function(){var d=SimPMS._up();var r=d.recs.find(function(x){return x.id===id});
-  if(r.txns&&r.txns.indexOf(txn)>=0)return{dup:true};
-  if(!ok){log(d,r,"Simulated payment declined");save(d);throw{code:"DECLINED"}}
-  var b=balanceOf(r);r.paid=(r.paid||0)+b;r.txns=(r.txns||[]).concat(txn);r.folio.push(["Payment received (simulated)","Txn "+txn,0]);log(d,r,"Simulated payment "+money(b)+" received");save(d);return{dup:false}})},
- checkout:function(id){return this._wait(1100).then(function(){var d=SimPMS._up();var r=d.recs.find(function(x){return x.id===id});
-  if(balanceOf(r)>0)throw{code:"BALANCE"};r.status="Checked out";r.checkedOutAt=now();r.housekeeping="Vacant · to clean";log(d,r,"Express check-out completed; room "+r.roomNo+" to housekeeping");save(d);return true})},
- invoice:function(id,email){return this._wait(800).then(function(){var d=load();var r=d.recs.find(function(x){return x.id===id});r.invoice="Delivered (simulated) to "+email;log(d,r,"Invoice delivery simulated");save(d);return true})},
- /* staff side */
- staffDo:function(id,task){var d=load();var r=d.recs.find(function(x){return x.id===id});var h=r.handoff;if(!h)return;
-  var i=h.pending.indexOf(task);if(i>=0){h.pending.splice(i,1);h.done.push(task)}
-  if(/Collect room charges|Collect security deposit/.test(task))r.balance=0;
-  if(task==="Room to be ready")r.ready=true;
-  if(task==="Complete final check-in"){r.status="Checked in";r.roomNo=r.roomNo||"1104"}
-  if(/^Assist guest/.test(task)){r.needsHelp=null}
-  if(task==="Collect outstanding balance"){var bb=balanceOf(r);r.paid=(r.paid||0)+bb;r.folio.push(["Paid at reception","",0])}
-  if(task==="Complete check-out"){r.status="Checked out";r.checkedOutAt=now();r.housekeeping="Vacant · to clean";r.needsHelp=null}
+ get:function(id){var r=rec(load(),id);return r?JSON.parse(JSON.stringify(r)):null},
+ roomStatus:function(id){return this._wait(800).then(function(){var d=SimPMS._up();return isReady(rec(d,id),d.cfg)})},
+ submitRegistration:function(id,reg,prefs){return this._wait(1000).then(function(){var d=SimPMS._up();var r=rec(d,id);
+  if(r.reg==="Submitted")return{dup:true};
+  r.reg="Submitted";r.regData=reg;r.prefs=prefs;r.submittedAt=now();r.idS=r.idS||"Not started";log(d,r,"Registration submitted");save(d);return{dup:false}})},
+ setId:function(id,st,who){var d=load(),r=rec(d,id);if(!r)return;r.idS=st;log(d,r,"ID "+st.toLowerCase(),who);save(d)},
+ setPay:function(id,st,who,txn){var d=load(),r=rec(d,id);if(!r)return{dup:false};
+  if((r.payS==="Paid")&&st==="Paid")return{dup:true};
+  if(r.status==="In-house"&&st==="Paid"){var b=balanceOf(r);r.paid=(r.paid||0)+b;r.folio.push(["Payment received (simulated)","Txn "+(txn||""),0])}
+  r.payS=st;log(d,r,"Payment "+st.toLowerCase(),who);save(d);return{dup:false}},
+ completeCheckin:function(id){return this._wait(1100).then(function(){var d=SimPMS._up();var r=rec(d,id),c=d.cfg;
+  var blockers=pending(r,c).filter(function(t){return BEFORE_CI.test(t)});
+  if(blockers.length)throw{code:"INCOMPLETE",pending:pending(r,c)};
+  r.status="Checked in";r.roomNo=r.roomNo||"1104";r.checkedInAt=now();
+  r.keyS=c.digitalKey&&!c.physicalKey?"Digital key issued (simulated)":"Physical key at reception";
+  log(d,r,"Checked in by Clara"+(c.digitalKey&&!c.physicalKey?"; digital key issued (simulated)":"; physical key to collect"));save(d);return r})},
+ handoff:function(id,reason,kind){return this._wait(400).then(function(){var d=load();var r=rec(d,id);if(!r)return{ref:code("FD")};
+  if(reason)r.needsHelp=reason;r.handoff={ref:(r.handoff&&r.handoff.ref)||code("FD"),type:kind||"Check-in",at:now(),reason:reason||""};
+  log(d,r,"Front-desk handoff "+r.handoff.ref+(reason?": "+reason:""));save(d);return r.handoff})},
+ checkout:function(id){return this._wait(1000).then(function(){var d=SimPMS._up();var r=rec(d,id);
+  if(balanceOf(r)>0)throw{code:"BALANCE"};r.status="Checked out";r.checkedOutAt=now();r.housekeeping="Vacant · to clean";
+  r.access=d.cfg.digitalKey?"Digital key expired (simulated)":"Physical card to return";log(d,r,"Express check-out completed; room "+r.roomNo+" to housekeeping");save(d);return true})},
+ invoice:function(id,email){return this._wait(700).then(function(){var d=load();var r=rec(d,id);r.invoice="Delivered (simulated) to "+email;log(d,r,"Invoice delivery simulated");save(d);return true})},
+ staffDo:function(id,task){var d=load();var r=rec(d,id);if(!r)return;
+  if(task==="Verify original ID"){r.idS="Verified";r.idDesk=true}
+  else if(/^Collect payment/.test(task)){r.payS="Paid at reception"}
+  else if(task==="Room to be ready"){r.ready=true;if(!d.cfg.roomsReady)d.cfg.roomsReady=true}
+  else if(task==="Complete registration with the guest"){r.reg="Submitted";r.submittedAt=now()}
+  else if(task==="Complete check-in"){r.status="Checked in";r.roomNo=r.roomNo||"1104";r.checkedInAt=now();if(!r.keyS)r.keyS="Physical key at reception"}
+  else if(/^Issue .*physical room key/.test(task)){r.keyS="Physical key issued"}
+  else if(/^Assist guest/.test(task)){r.needsHelp=null}
+  else if(task==="Collect outstanding balance"){var bb=balanceOf(r);r.paid=(r.paid||0)+bb;r.folio.push(["Paid at reception","",0])}
+  else if(task==="Complete check-out"){r.status="Checked out";r.checkedOutAt=now();r.housekeeping="Vacant · to clean";r.needsHelp=null}
   log(d,r,task,"Front desk");save(d)},
  importHandoff:function(p){var d=load();var r=d.recs.find(function(x){return x.ref===p.ref});if(!r)return null;
-  r.reg="Submitted by Clara";r.status=r.ready?"Ready for front desk":"Registered · room pending";r.regData=p.reg;r.prefs=p.prefs;r.submittedAt=p.at;
-  r.handoff={ref:p.h,type:"Check-in",at:p.at,pending:p.pend,done:[]};r.imported=true;log(d,r,"Handoff "+p.h+" opened from guest QR","Front desk");save(d);return r},
- reset:function(){var f=load().flags;var s=seed();s.flags=f;save(s)}
+  r.reg="Submitted";r.regData=p.reg;r.prefs=p.prefs;r.submittedAt=p.at;if(p.idS)r.idS=p.idS;if(p.payS)r.payS=p.payS;if(p.st)r.status=p.st;if(p.keyS)r.keyS=p.keyS;
+  r.handoff={ref:p.h,type:"Check-in",at:p.at,reason:p.reason||""};r.imported=true;log(d,r,"Handoff "+p.h+" opened from the kiosk QR (copied, not live)","Imported");save(d);return r},
+ reset:function(){var o=load();var s=seed();s.flags=o.flags;s.preset=o.preset;s.cfg=o.cfg;save(s)}
 };
+
+/* =====================================================================
+   PHONE HANDOFF SESSION
+   The kiosk shows a QR to ?mode=mobile&session=… . The phone page works on
+   its own. On the SAME browser (e.g. two tabs on a laptop) the phone page
+   writes the session result to localStorage and the kiosk picks it up.
+   A kiosk and a separate phone cannot share state without a backend, so the
+   kiosk also offers a clearly labelled presenter control.
+   ===================================================================== */
+var SKEY="carlton-sess-";
+function sessGet(sid){try{return JSON.parse(localStorage.getItem(SKEY+sid)||"{}")}catch(e){return{}}}
+function sessSet(sid,patch){try{var s=sessGet(sid);for(var k in patch)s[k]=patch[k];s.t=Date.now();localStorage.setItem(SKEY+sid,JSON.stringify(s))}catch(e){}}
+function sid(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="S-";for(var i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+/* QR codes must open on a real phone. When this file is previewed somewhere a phone can't reach
+   (a file preview, file://, an embedded viewer), point them at the published GitHub Pages copy. */
+var DEPLOYED="https://araihan-arc.github.io/arc-kiosk-pages/carlton-checkin-checkout/index.html";
+function base(){var h=location.hostname||"";if(/^https?:$/.test(location.protocol)&&(/github\.io$/.test(h)||h==="localhost"||h==="127.0.0.1"))return location.origin+location.pathname;return DEPLOYED}
+function portalUrl(o){var p=new URLSearchParams();p.set("mode","mobile");p.set("session",o.session);p.set("task",o.task||"all");if(o.tasks)p.set("tasks",o.tasks);if(o.amount)p.set("amount",Number(o.amount).toFixed(2));if(o.purpose)p.set("purpose",o.purpose);if(o.portal==="hotel")p.set("portal","hotel");return base()+"?"+p.toString()}
 
 /* =====================================================================
    GUEST SESSION — in memory only, cleared on Done, cancel or timeout
    ===================================================================== */
 var S={};
-function newSession(){S={step:0,id:null,phone:"",code:"",reg:null,prefs:{keys:1,pillows:false,luggage:false,late:false},busy:false,txn:null}}
+function newSession(){S={step:0,id:null,phone:"",reg:null,prefs:{keys:1,pillows:false,luggage:false,late:false},busy:false,txn:null,sid:null,accept:false}}
 newSession();
+var POLL=null;function stopPoll(){clearInterval(POLL);POLL=null}
 
-var CI_STEPS=["Find booking","Verify","Your stay","Room","Your details","Requests","Review","Done"];
+function ciSteps(){var c=cfg(),L=["Find booking","Verify","Your stay","Your details","Requests","Review"];
+ var r=S.id?SimPMS.get(S.id):null,due=r?dueOf(r,c):0;
+ if(c.mobileId||(due>0&&c.mobilePay))L.push("On your phone");L.push("Check-in");L.push(c.digitalKey&&!c.physicalKey?"Your key":"Done");return L}
 var CO_STEPS=["Find stay","Verify","Your bill","Settle","Check out","Invoice","Done"];
-
-function prog(list,i){$("#progWrap").innerHTML='<div class="prog">'+list.map(function(_,k){return'<i class="'+(k<i?"done":k===i?"on":"")+'"></i>'}).join("")+'</div><div class="stepname">Step '+(i+1)+" of "+list.length+" · "+list[i]+"</div>"}
-function bar(btns){var b=$("#bar");if(!btns){b.classList.add("hide");return}b.classList.remove("hide");
- $("#barIn").innerHTML=btns.map(function(x){return x==="|"?'<span class="spacer"></span>':'<button type="button" class="btn '+(x.ghost?"ghost":"")+(x.grow?" grow":"")+'" data-act="'+x.act+'"'+(x.dis?" disabled":"")+">"+esc(x.label)+"</button>"}).join("")}
-function view(html){hideOsk();$("#app").innerHTML=html;window.scrollTo(0,0)}
+function prog(list,name){var i=Math.max(0,list.indexOf(name));$("#progWrap").innerHTML='<div class="prog">'+list.map(function(_,k){return'<i class="'+(k<i?"done":k===i?"on":"")+'"></i>'}).join("")+'</div><div class="stepname">Step '+(i+1)+" of "+list.length+" · "+list[i]+"</div>"}
+function bar(btns){var b=$("#bar");if(!btns){b.classList.add("hide");$("#barIn").innerHTML="";return}b.classList.remove("hide");
+ $("#barIn").innerHTML=btns.map(function(x){return x==="|"?'<span class="spacer"></span>':'<button type="button" class="btn '+(x.ghost?"ghost":"")+(x.grow?" grow":"")+'" data-act="'+x.act+'"'+(x.dis?" disabled":"")+">"+esc(x.label)+"</button>"}).join("");place()}
+function view(html){hideOsk();stopPoll();$("#app").innerHTML=html;window.scrollTo(0,0)}
 function loading(t){view('<div class="spin"></div><p class="lead center">'+esc(t)+"</p>");bar(null)}
 
 /* ---------- on-screen keyboard (kiosk) ---------- */
@@ -364,8 +449,7 @@ function bindInputs(){document.querySelectorAll("input[data-osk]").forEach(funct
 function showOsk(el){oskTarget=el;document.querySelectorAll("input.on").forEach(function(x){x.classList.remove("on")});el.classList.add("on");
  var num=el.dataset.osk==="num",o=$("#osk");o.className="osk"+(num?" num":"");
  var rows=num?[["1","2","3"],["4","5","6"],["7","8","9"],["⌫","0","Done"]]:[["1","2","3","4","5","6","7","8","9","0"],["Q","W","E","R","T","Y","U","I","O","P"],["A","S","D","F","G","H","J","K","L","-"],["Z","X","C","V","B","N","M","⌫","Done"]];
- o.innerHTML=rows.map(function(r){return'<div class="r">'+r.map(function(k){return'<button type="button" data-k="'+k+'" class="'+(k==="Done"?"go":k==="⌫"?"w":"")+'">'+k+"</button>"}).join("")+"</div>"}).join("");
- place()}
+ o.innerHTML=rows.map(function(r){return'<div class="r">'+r.map(function(k){return'<button type="button" data-k="'+k+'" class="'+(k==="Done"?"go":k==="⌫"?"w":"")+'">'+k+"</button>"}).join("")+"</div>"}).join("");place()}
 function place(){var o=$("#osk"),h=o.classList.contains("hide")?0:o.offsetHeight;$("#bar").style.bottom=h+"px";$("#app").style.paddingBottom=(h+($("#bar").offsetHeight||0)+40)+"px"}
 function hideOsk(){$("#osk").classList.add("hide");document.querySelectorAll("input.on").forEach(function(x){x.classList.remove("on")});oskTarget=null;place()}
 $("#osk").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!oskTarget)return;var k=b.dataset.k,el=oskTarget;
@@ -377,120 +461,182 @@ var refreshBar=function(){};
 var IDLE=Math.max(30,+(Q.get("timeout")||90)),idleT=null,cdT=null;
 function touch(){if(MODE!=="checkin"&&MODE!=="checkout")return;clearTimeout(idleT);idleT=setTimeout(askIdle,IDLE*1000)}
 function askIdle(){if(S.step===0&&!S.id)return touch();var n=15;$("#idle").classList.remove("hide");$("#idleN").textContent=n;clearInterval(cdT);
- cdT=setInterval(function(){n--;$("#idleN").textContent=n;if(n<=0){clearInterval(cdT);$("#idle").classList.add("hide");finish(true)}},1000)}
+ cdT=setInterval(function(){n--;$("#idleN").textContent=n;if(n<=0){clearInterval(cdT);$("#idle").classList.add("hide");
+  if(S.id&&S.step>=6&&!S.finished){SimPMS.handoff(S.id,"Guest left the kiosk before finishing")}finish(true)}},1000)}
 $("#idleStay").addEventListener("click",function(){clearInterval(cdT);$("#idle").classList.add("hide");touch()});
 ["pointerdown","keydown"].forEach(function(ev){document.addEventListener(ev,touch,{passive:true})});
 
 /* Done / reset. If the kiosk exposes ARC.close() (see ARC_BRIDGE_PROBE.html) it is used; otherwise the card resets. */
-function finish(timeout){newSession();if(!timeout){try{if(window.ARC&&typeof window.ARC.close==="function"){window.ARC.close();return}}catch(e){}}start()}
+function finish(timeout){stopPoll();newSession();if(!timeout){try{if(window.ARC&&typeof window.ARC.close==="function"){window.ARC.close();return}}catch(e){}}start()}
+
+/* ---------- hidden presenter panel: tap the Carlton logo three times ---------- */
+var taps=0,tapT=null;
+document.querySelector(".brand").addEventListener("click",function(){taps++;clearTimeout(tapT);tapT=setTimeout(function(){taps=0},900);if(taps>=3){taps=0;openPresenter()}});
+function openPresenter(){var d=load();var o=$("#presenter");o.classList.remove("hide");
+ o.querySelector(".box").innerHTML='<h1 class="t" style="font-size:26px">Presenter settings</h1><p class="note">Demonstration only. Not shown to guests. Changes apply to the next guest session on this device.</p><div class="presets">'+
+ Object.keys(PRESETS).map(function(k){return'<button type="button" data-preset="'+k+'" aria-pressed="'+(d.preset===k)+'">'+esc(PRESETS[k].name)+"<small>"+esc(PRESETS[k].desc)+"</small></button>"}).join("")+
+ '</div><div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn ghost" data-pres="reset">Reset demo data</button><button type="button" class="btn" data-pres="close">Close</button></div>'}
+$("#presenter").addEventListener("click",function(e){var p=e.target.closest("[data-preset]");if(p){applyPreset(p.dataset.preset);openPresenter();return}
+ var a=e.target.closest("[data-pres]");if(!a)return;if(a.dataset.pres==="reset"){SimPMS.reset();openPresenter()}else{$("#presenter").classList.add("hide");if(MODE==="checkin"||MODE==="checkout"){newSession();start()}}});
 
 /* ---------- shared guest screens ---------- */
 function errorScreen(err,ctx){
  var map={PMS_UNAVAILABLE:["We can’t reach our booking system right now","Please visit our reception team, who will be happy to help you straight away. Nothing you entered has been submitted."],
   NOT_FOUND:ctx==="co"?["We couldn’t find that stay","Please check your room number and last name, or ask our reception team."]:["We couldn’t find that booking","Please check the booking reference in your confirmation email and your last name, then try again."],
-  BAD_CODE:["That code didn’t match","Please check the code and try again."],
-  DECLINED:["The payment didn’t go through","No money has been taken. You can try again or settle your bill at reception."]};
+  BAD_CODE:["That code didn’t match","Please check the code and try again."]};
  var m=map[err&&err.code]||["Something went wrong","Please visit our reception team. Nothing has been charged or submitted."];
  view('<h1 class="t">'+esc(m[0])+'</h1><p class="lead">'+esc(m[1])+"</p>");
- bar([{label:"Get help at reception",act:"assist",ghost:1},"|",{label:err&&(err.code==="NOT_FOUND"||err.code==="BAD_CODE"||err.code==="DECLINED")?"Try again":"Start over",act:err&&err.code==="DECLINED"?"payagain":"again"}])}
-function assistScreen(h,reason){
+ bar([{label:"Get help at reception",act:"assist",ghost:1},"|",{label:err&&(err.code==="NOT_FOUND"||err.code==="BAD_CODE")?"Try again":"Start over",act:"again"}])}
+function assistScreen(h,reason,extra){S.finished=true;
  view('<h1 class="t">Our reception team will help you</h1><p class="lead">Please make your way to reception. '+(S.id?"They can already see your details, so you won’t need to start again.":"")+'</p>'+
- (h?'<div class="card center"><div style="color:var(--muted);font-weight:600;margin-bottom:6px">Your reference</div><div class="ref">'+esc(h.ref)+"</div></div>":"")+
- '<p class="note">Reason noted: '+esc(reason)+"</p>");bar(["|",{label:"Done",act:"done"}])}
-function verifyScreen(list){prog(list,1);var p=S.phone;
+ (h?'<div class="card center"><div style="color:var(--muted);font-weight:600;margin-bottom:6px">Your reference</div><div class="ref">'+esc(h.ref)+"</div></div>":"")+(extra||"")+
+ '<p class="note">'+esc(reason)+"</p>");bar(["|",{label:"Done",act:"done"}])}
+function verifyScreen(list){prog(list,"Verify");var p=S.phone;
  view('<h1 class="t">Let’s make sure it’s you</h1><p class="lead">We’ve sent a 4-digit code to the mobile number ending •• '+esc(p.slice(-2))+'.</p>'+
  '<div class="field"><label>Verification code</label><input data-osk="num" data-max="4" id="vc" autocomplete="one-time-code" inputmode="numeric"></div>'+
  '<p class="note"><span class="sim">Simulated</span> No SMS is sent in this demo. Use code <b>2468</b>. In production, the verification method is agreed with Carlton.</p>');
  bindInputs();refreshBar=function(){var v=($("#vc")||{}).value||"";bar([{label:"Back",act:"back",ghost:1},"|",{label:"Verify",act:"verify",dis:v.length<4}])};refreshBar();if(KIOSK)showOsk($("#vc"))}
+function drawQR(el,url,size){try{new QRCode(el,{text:url,width:size||170,height:size||170,correctLevel:QRCode.CorrectLevel.L})}catch(e){el.innerHTML='<a href="'+esc(url)+'" style="font-size:12px;word-break:break-all">Open link</a>'}}
+function stChip(s){var cls=/Verified|Paid|issued|Checked in|Checked out|Submitted|Ready|Not required/i.test(s)?"ok":/Failed|Declined/i.test(s)?"no":/—|Not started|n\/a/i.test(s)?"na":"wait";return'<span class="'+cls+'">'+esc(s)+"</span>"}
 
 /* =====================================================================
    CHECK-IN
    ===================================================================== */
-function ciFind(){S.step=0;prog(CI_STEPS,0);
+function ciFind(){S.step=0;prog(ciSteps(),"Find booking");
  view('<h1 class="t">Welcome to Carlton</h1><p class="lead">Let’s get your check-in started. Please enter your booking reference and last name.</p>'+
  '<div class="field"><label>Booking reference</label><input data-osk="alpha" data-max="10" id="ref" placeholder="e.g. CTL-10286" autocomplete="off"></div>'+
  '<div class="field"><label>Last name</label><input data-osk="alpha" data-max="20" id="last" placeholder="As on your booking" autocomplete="off"></div>'+
  '<p class="note">Your reference is in your confirmation email. <span class="sim">Demo</span> <button type="button" class="chip" data-act="fillA" style="padding:6px 12px;margin-left:6px">Use demo booking</button></p>');
  bindInputs();refreshBar=function(){var a=($("#ref")||{}).value||"",b=($("#last")||{}).value||"";bar([{label:"I need assistance",act:"assist0",ghost:1},"|",{label:"Find my booking",act:"find",dis:a.length<4||b.length<2}])};refreshBar()}
-function ciConfirm(){S.step=2;prog(CI_STEPS,2);var r=SimPMS.get(S.id);
- if(r.group){return SimPMS.assist(r.id,"Group booking, not eligible for self check-in").then(function(h){assistScreen(h,"Group bookings are completed with our reception team.")})}
- view('<h1 class="t">Your reservation</h1><p class="lead">Please check that everything is correct.</p><div class="card"><dl class="kv">'+
- "<dt>Guest</dt><dd>"+esc(r.title+" "+r.first+" "+r.last)+"</dd><dt>Check-in</dt><dd>"+day(r.arr)+"</dd><dt>Check-out</dt><dd>"+day(r.dep)+" · "+(r.dep-r.arr)+" night"+(r.dep-r.arr>1?"s":"")+
- "</dd><dt>Room type</dt><dd>"+esc(r.type)+"</dd><dt>Guests</dt><dd>"+r.guests+"</dd><dt>Breakfast</dt><dd>"+(r.breakfast?"Included":"Not included")+"</dd><dt>Payment</dt><dd>"+esc(r.payment)+"</dd></dl></div>"+
- '<p class="note">Your room number will be shared by our reception team with your key.</p>');
- bar([{label:"Something’s not right",act:"assistWrong",ghost:1},"|",{label:"Yes, that’s my booking",act:"ciRoom"}])}
-function ciRoom(){S.step=3;prog(CI_STEPS,3);loading("Checking your room…");
- SimPMS.roomStatus(S.id).then(function(ready){S.ready=ready;
-  if(ready){view('<h1 class="t">Good news, your room is ready</h1><p class="lead">Let’s complete your registration so reception only needs a moment with you.</p><span class="pill ok">✓ Room ready</span>');bar(["|",{label:"Continue",act:"ciDetails"}])}
-  else{view('<h1 class="t">Your room isn’t quite ready yet</h1><p class="lead">You can complete your registration now. Our reception team will let you know as soon as your room is ready and can look after your luggage meanwhile.</p><span class="pill warn">Room being prepared</span><p class="note" style="margin-top:14px">Pre-registration before the room is ready is shown here as a proposal and is subject to Carlton’s policy.</p>');
-   bar([{label:"Talk to reception",act:"assistRoom",ghost:1},"|",{label:"Register now",act:"ciDetails"}])}
+function ciConfirm(){S.step=2;var r=SimPMS.get(S.id);prog(ciSteps(),"Your stay");
+ if(r.group){return SimPMS.handoff(r.id,"Group booking, not eligible for self check-in").then(function(h){assistScreen(h,"Group bookings are completed with our reception team.")})}
+ loading("Checking your reservation and room…");
+ SimPMS.roomStatus(S.id).then(function(ready){S.ready=ready;var c=cfg(),due=dueOf(r,c);
+  view('<h1 class="t">Your reservation</h1><p class="lead">Please check that everything is correct.</p><div class="card"><dl class="kv">'+
+  "<dt>Guest</dt><dd>"+esc(r.title+" "+r.first+" "+r.last)+"</dd><dt>Check-in</dt><dd>"+day(r.arr)+"</dd><dt>Check-out</dt><dd>"+day(r.dep)+" · "+(r.dep-r.arr)+" night"+(r.dep-r.arr>1?"s":"")+
+  "</dd><dt>Room type</dt><dd>"+esc(r.type)+"</dd><dt>Guests</dt><dd>"+r.guests+"</dd><dt>Breakfast</dt><dd>"+(r.breakfast?"Included":"Not included")+"</dd><dt>Payment</dt><dd>"+esc(r.payment)+(due>0?" · "+money(due)+" due at check-in":"")+"</dd></dl></div>"+
+  (ready?'<span class="pill ok">✓ Your room is ready</span>':'<span class="pill warn">Room still being prepared</span><p class="note" style="margin-top:12px">You can complete your registration now. We’ll finish check-in as soon as the room is ready. Pre-registration is shown as a proposal, subject to Carlton’s policy.</p>'));
+  bar([{label:"Something’s not right",act:"assistWrong",ghost:1},"|",{label:"Yes, that’s my booking",act:"ciDetails"}])
  }).catch(function(e){errorScreen(e,"ci")})}
 var NATS=["Singapore","Malaysia","Indonesia","China","Japan","France","Australia","Other"];
-function ciDetails(){S.step=4;prog(CI_STEPS,4);var r=SimPMS.get(S.id);if(!S.reg)S.reg={nat:r.nat,email:r.email,emailOk:true};
- var em=S.reg.email.replace(/^(.).*(@.*)$/,"$1••••$2");
+function ciDetails(){S.step=3;prog(ciSteps(),"Your details");var r=SimPMS.get(S.id);if(!S.reg)S.reg={nat:r.nat,email:r.email,emailOk:true};
+ var em=S.reg.email.replace(/^(.).*(@.*)$/,"$1••••$2"),c=cfg();
  view('<h1 class="t">Your details</h1><p class="lead">We’ve filled in what we already have. Please confirm or update.</p>'+
  '<div class="card"><dl class="kv"><dt>Name</dt><dd>'+esc(r.first+" "+r.last)+"</dd><dt>Mobile</dt><dd>•••• "+esc(r.phone)+"</dd><dt>Email</dt><dd>"+esc(em)+"</dd></dl></div>"+
  '<div class="field"><label>Nationality</label><div class="chips">'+NATS.map(function(n){return'<button type="button" class="chip" data-nat="'+n+'" aria-pressed="'+(S.reg.nat===n)+'">'+n+"</button>"}).join("")+"</div></div>"+
  '<div class="opts"><button type="button" class="opt" data-tog="emailOk" aria-pressed="'+S.reg.emailOk+'">Send my confirmation and invoice to this email<span class="tick"></span></button></div>'+
- '<p class="note" style="margin-top:14px">Original identification will be verified by our reception team. Nothing is scanned or uploaded here.</p>');
- bar([{label:"Back",act:"ciRoomBack",ghost:1},"|",{label:"Continue",act:"ciPrefs"}])}
-function ciPrefs(){S.step=5;prog(CI_STEPS,5);var p=S.prefs;
+ '<p class="note" style="margin-top:14px">'+(c.mobileId?"Next, you’ll verify your passport privately on your own phone. Nothing is scanned on this screen.":"Original identification will be verified by our reception team. Nothing is scanned or uploaded here.")+'</p>');
+ bar([{label:"Back",act:"ciBackConfirm",ghost:1},"|",{label:"Continue",act:"ciPrefs"}])}
+function ciPrefs(){S.step=4;prog(ciSteps(),"Requests");var p=S.prefs;
  view('<h1 class="t">Anything we can prepare?</h1><p class="lead">Optional. Requests are passed to our team and subject to confirmation.</p>'+
  '<div class="card"><div class="field" style="margin:0"><label>Room keys</label><div class="step"><button type="button" data-act="keyMinus" aria-label="Fewer keys">−</button><b id="keys">'+p.keys+'</b><button type="button" data-act="keyPlus" aria-label="More keys">+</button></div></div></div>'+
  '<div class="opts">'+[["pillows","Extra pillows"],["luggage","Help with my luggage"],["late","Request a late check-out"]].map(function(x){return'<button type="button" class="opt" data-pref="'+x[0]+'" aria-pressed="'+p[x[0]]+'">'+x[1]+'<span class="tick"></span></button>'}).join("")+"</div>");
  bar([{label:"Back",act:"ciDetails",ghost:1},"|",{label:"Skip",act:"ciReview",ghost:1},{label:"Continue",act:"ciReview"}])}
-function ciReview(){S.step=6;prog(CI_STEPS,6);var r=SimPMS.get(S.id),p=S.prefs,req=[p.keys+" room key"+(p.keys>1?"s":"")];if(p.pillows)req.push("Extra pillows");if(p.luggage)req.push("Luggage help");if(p.late)req.push("Late check-out request");
- view('<h1 class="t">Review and submit</h1><p class="lead">Please check your registration before we send it to reception.</p>'+
+function ciReview(){S.step=5;prog(ciSteps(),"Review");var r=SimPMS.get(S.id),p=S.prefs,c=cfg(),due=dueOf(r,c),req=[p.keys+" room key"+(p.keys>1?"s":"")];if(p.pillows)req.push("Extra pillows");if(p.luggage)req.push("Luggage help");if(p.late)req.push("Late check-out request");
+ var next=[];next.push(c.mobileId?"Verify your passport on your phone":"Show your original passport or ID at reception");
+ if(due>0)next.push(c.mobilePay?"Pay "+money(due)+" on your phone":"Pay "+money(due)+" at reception");
+ next.push(c.digitalKey&&!c.physicalKey?"Receive your digital key on your phone":"Collect your room key"+(p.keys>1?"s":"")+" at reception");
+ view('<h1 class="t">Review and submit</h1><p class="lead">Please check your registration.</p>'+
  '<div class="card"><dl class="kv"><dt>Guest</dt><dd>'+esc(r.first+" "+r.last)+"</dd><dt>Stay</dt><dd>"+day(r.arr)+" → "+day(r.dep)+"</dd><dt>Room type</dt><dd>"+esc(r.type)+"</dd><dt>Nationality</dt><dd>"+esc(S.reg.nat)+"</dd><dt>Requests</dt><dd>"+esc(req.join(", "))+"</dd></dl></div>"+
- '<div class="card"><div style="font-weight:700;color:var(--plum);margin-bottom:10px">Still to do at reception</div><ul class="list"><li>Show your original passport or ID</li><li>'+(r.balance>0?"Settle room charges and deposit":"Security deposit, where applicable")+"</li><li>Collect your room key"+(p.keys>1?"s":"")+"</li></ul></div>"+
+ '<div class="card"><div style="font-weight:700;color:var(--plum);margin-bottom:10px">After this</div><ul class="list">'+next.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"+
  '<div class="opts"><button type="button" class="opt" data-tog2="accept" aria-pressed="'+!!S.accept+'">I confirm these details are correct and accept the registration terms<span class="tick"></span></button></div>'+
  '<p class="note" style="margin-top:12px"><span class="sim">Simulated</span> Registration acceptance only; no signature is collected in this demo.</p>');
- bar([{label:"Back",act:"ciPrefs",ghost:1},"|",{label:"Submit registration",act:"ciSubmit",dis:!S.accept}])}
-function ciSubmit(){if(S.busy)return;S.busy=true;loading("Sending your registration to reception…");
- SimPMS.submitRegistration(S.id,S.reg,S.prefs).then(function(res){S.busy=false;ciDone(res)}).catch(function(e){S.busy=false;errorScreen(e,"ci")})}
-function ciDone(res){S.step=7;prog(CI_STEPS,7);var r=SimPMS.get(S.id),h=res.handoff;
- var payload={ref:r.ref,h:h.ref,at:h.at,reg:S.reg,prefs:S.prefs,pend:h.pending};
- var url=location.origin+location.pathname+"?mode=staff#h="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
- view('<h1 class="t">Your registration is complete</h1><p class="lead">'+(res.dup?"This registration was already sent. ":"")+'Thank you, '+esc(r.first)+'. Please proceed to reception — your details are already prepared.</p>'+
+ reviewBar()}
+function reviewBar(){bar([{label:"Back",act:"ciPrefs",ghost:1},"|",{label:"Submit registration",act:"ciSubmit",dis:!S.accept}])}
+function ciSubmit(){if(S.busy)return;S.busy=true;loading("Saving your registration…");
+ SimPMS.submitRegistration(S.id,S.reg,S.prefs).then(function(){S.busy=false;S.step=6;var r=SimPMS.get(S.id),c=cfg(),due=dueOf(r,c);
+  S.tasks=[];if(c.mobileId)S.tasks.push("id");if(due>0&&c.mobilePay)S.tasks.push("pay");
+  if(S.tasks.length){S.sid=S.sid||sid();ciPhone()}else ciComplete()}).catch(function(e){S.busy=false;errorScreen(e,"ci")})}
+
+/* ---- the phone handoff step (ID + payment) ---- */
+function taskState(t){var r=SimPMS.get(S.id);if(t==="id")return r.idS||"Not started";return r.payS||"Not started"}
+function ciPhone(){prog(ciSteps(),"On your phone");var r=SimPMS.get(S.id),c=cfg(),due=dueOf(r,c);
+ var url=portalUrl({session:S.sid,task:"all",tasks:S.tasks.join(","),amount:S.tasks.indexOf("pay")>=0?due:0,purpose:r.balance>0?"room":"deposit",portal:c.portal});
+ var rows=S.tasks.map(function(t){return'<div><b>'+(t==="id"?"Passport / ID":"Payment · "+money(due))+'</b><span data-st="'+t+'">'+stChip(taskState(t))+"</span></div>"}).join("");
+ view('<h1 class="t">Continue on your phone</h1><p class="lead">Scan the code with your phone camera to '+(S.tasks.indexOf("id")>=0?"verify your passport":"")+(S.tasks.length>1?" and ":"")+(S.tasks.indexOf("pay")>=0?"pay "+(r.balance>0?"your room charges and deposit":"your security deposit"):"")+' privately on your own device.</p>'+
+ '<div class="card"><div class="qrrow"><div class="qrbox" id="qr"></div><div style="flex:1;min-width:0"><div class="status">'+rows+'</div><div class="waitrow" id="waitrow"><span class="dotp"></span><span style="color:var(--ink2);font-weight:600">Waiting for your phone…</span></div><div id="phoneMsg"></div></div></div>'+
+ '<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--plum);font-weight:600">Can’t scan the code?</summary><div class="linkbox">'+esc(url)+'</div><p class="note" style="margin:8px 0 0">Type this link on your phone, or continue at reception.</p></details></div>'+
+ '<p class="note">'+(c.portal==="hotel"?"Opens the hotel’s own mobile check-in portal (simulated here).":"Opens a secure page for this session only. No guest details are in the code.")+" No passport images or card numbers are collected in this demo.</p>"+
+ '<div class="pres"><div class="h">Presenter only · simulate what the phone sends back</div><div class="row">'+
+ (S.tasks.indexOf("id")>=0?'<button type="button" data-sim="id:Verified">ID verified</button><button type="button" data-sim="id:Failed">ID failed</button>':"")+
+ (S.tasks.indexOf("pay")>=0?'<button type="button" data-sim="pay:Paid">Payment received</button><button type="button" data-sim="pay:Declined">Payment declined</button><button type="button" data-sim="pay:Pending">Payment pending</button>':"")+
+ '</div><p class="note" style="margin:8px 0 0">On one browser (two tabs) the kiosk updates by itself. A separate phone cannot update this kiosk without a backend.</p></div>');
+ drawQR($("#qr"),url,KIOSK?240:190);phoneBar();
+ POLL=setInterval(function(){var s=sessGet(S.sid);if(s.id&&s.id!==S.lastId){S.lastId=s.id;SimPMS.setId(S.id,s.id,"Guest phone (same browser)");phoneRefresh()}
+  if(s.pay&&s.pay!==S.lastPay){S.lastPay=s.pay;SimPMS.setPay(S.id,s.pay,"Guest phone (same browser)",s.txn);phoneRefresh()}},1200)}
+function phoneDone(){return S.tasks.every(function(t){var s=taskState(t);return s==="Verified"||s==="Paid"})}
+function phoneRefresh(){S.tasks.forEach(function(t){var el=document.querySelector('[data-st="'+t+'"]');if(el)el.innerHTML=stChip(taskState(t))});
+ var msg="",ids=taskState("id"),ps=taskState("pay");
+ if(ids==="Failed")msg='<p class="note" style="margin-top:10px;background:var(--badbg)">We couldn’t verify the passport on the phone. You can try again, or our reception team will check it.</p>';
+ if(ps==="Declined")msg+='<p class="note" style="margin-top:10px;background:var(--badbg)">The payment didn’t go through. No money was taken. Try another card on your phone, or pay at reception.</p>';
+ if(ps==="Pending")msg+='<p class="note" style="margin-top:10px;background:var(--warnbg)">Your payment is still being confirmed. <b>Please don’t pay again.</b> Reception can complete it with you.</p>';
+ var m=$("#phoneMsg");if(m)m.innerHTML=msg;var w=$("#waitrow");if(w)w.style.display=phoneDone()?"none":"flex";if(MODE==="checkin")phoneBar()}
+function phoneBar(){bar([{label:"I’ll finish at reception",act:"ciDesk",ghost:1},"|",{label:phoneDone()?"Continue":"Waiting for phone…",act:"ciComplete",dis:!phoneDone()}])}
+function ciComplete(){if(S.busy)return;S.busy=true;prog(ciSteps(),"Check-in");loading("Completing your check-in…");
+ SimPMS.completeCheckin(S.id).then(function(r){S.busy=false;S.finished=true;ciKey(r)}).catch(function(e){S.busy=false;
+  if(e.code!=="INCOMPLETE")return errorScreen(e,"ci");
+  SimPMS.handoff(S.id,"").then(function(h){ciAlmost(h,e.pending)})})}
+function handoffQR(h,r){var p={ref:r.ref,h:h.ref,at:h.at,reg:r.regData,prefs:r.prefs,idS:r.idS,payS:r.payS,st:r.status,keyS:r.keyS};
+ return base()+"?mode=staff#h="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(p)))))}
+function ciAlmost(h,pend){S.finished=true;prog(ciSteps(),"Check-in");var r=SimPMS.get(S.id),c=cfg();
+ var done=["Reservation confirmed","Registration submitted"];if(r.idS==="Verified")done.push("Passport verified on your phone");if(r.payS==="Paid")done.push("Payment completed on your phone");
+ var guestLeft=pend.filter(function(t){return !/^Complete check-in/.test(t)}).map(function(t){return t.replace("Verify original ID","Show your original passport or ID").replace(/^Collect payment \/ deposit/,"Payment / deposit").replace("Room to be ready","Wait for your room to be ready").replace(/^Issue (\d+) physical room key(s?)/,"Collect your room key$2").replace(/^Assist guest: /,"")});
+ view('<h1 class="t">'+(isReady(r,c)?"Almost done":"Registered, room on its way")+'</h1><p class="lead">Thank you, '+esc(r.first)+'. Please see reception to finish — your details are already prepared, so nothing needs to be repeated.</p>'+
  '<div class="card center"><div style="color:var(--muted);font-weight:600;margin-bottom:6px">Reception reference</div><div class="ref">'+esc(h.ref)+"</div></div>"+
- '<div class="cols" style="gap:14px"><div class="card" style="margin:0"><div style="font-weight:700;color:var(--ok);margin-bottom:10px">Done with Clara</div><ul class="list done"><li>Reservation confirmed</li><li>Guest details submitted</li><li>Requests recorded</li></ul></div>'+
- '<div class="card" style="margin:0"><div style="font-weight:700;color:var(--plum);margin-bottom:10px">Next, at reception</div><ul class="list"><li>Final ID check</li><li>'+(r.balance>0?"Payment and deposit":"Deposit, where applicable")+"</li><li>Room key"+(S.prefs.keys>1?"s":"")+" and room number</li></ul></div></div>"+
- '<div class="card" style="margin-top:14px"><div class="qrrow"><div class="qrbox" id="qr"></div><p class="note" style="margin:0"><span class="sim">Demo only</span> For reception: scan to open this handoff on the front-desk demo screen. In production, the hotel system receives it directly.</p></div></div>');
- drawQR($("#qr"),url);bar(["|",{label:"Done",act:"done"}])}
-function drawQR(el,url){try{new QRCode(el,{text:url,width:150,height:150,correctLevel:QRCode.CorrectLevel.L})}catch(e){el.innerHTML='<a href="'+esc(url)+'" style="font-size:12px;word-break:break-all">Open handoff link</a>'}}
+ '<div class="cols" style="gap:14px"><div class="card" style="margin:0"><div style="font-weight:700;color:var(--ok);margin-bottom:10px">Done with Clara</div><ul class="list done">'+done.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></div>'+
+ '<div class="card" style="margin:0"><div style="font-weight:700;color:var(--plum);margin-bottom:10px">Next, at reception</div><ul class="list">'+guestLeft.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul></div></div>"+
+ '<div class="card" style="margin-top:14px"><div class="qrrow"><div class="qrbox" id="qr"></div><p class="note" style="margin:0"><span class="sim">Demo only</span> For reception: scan to open this handoff on the front-desk demo screen on another device. It carries a copy of the status, not a live link. In production the hotel system receives it directly.</p></div></div>');
+ drawQR($("#qr"),handoffQR(h,r),150);bar(["|",{label:"Done",act:"done"}])}
+function ciKey(r){var c=cfg(),digital=c.digitalKey&&!c.physicalKey;prog(ciSteps(),digital?"Your key":"Done");
+ if(digital){S.sid=S.sid||sid();var url=portalUrl({session:S.sid,task:"key",portal:c.portal});
+  view('<h1 class="t">You’re checked in</h1><p class="lead">Your digital room key is ready on your phone, '+esc(r.first)+'.</p>'+
+  '<div class="keycard"><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.8">Carlton Hotel Singapore · digital key</div><div class="r" style="margin-top:10px">Room '+esc(r.roomNo)+'</div><small>Valid until '+day(r.dep)+", 12:00 · "+esc(r.type)+'</small><small><span class="sim" style="background:rgba(255,255,255,.18);color:#fff">Simulated</span> cannot unlock any door</small></div>'+
+  '<div class="card"><div class="qrrow"><div class="qrbox" id="qr"></div><p style="margin:0;line-height:1.5">Scan to add the key to your phone. Your room number is shown on screen only and is never spoken aloud.</p></div></div>'+
+  '<div class="card"><dl class="kv"><dt>Wi-Fi</dt><dd>Ask Clara for today’s details</dd><dt>Breakfast</dt><dd>'+(r.breakfast?"Included":"Not included")+'</dd><dt>Prefer a card?</dt><dd>Reception can issue a physical key</dd></dl></div>');
+  drawQR($("#qr"),url,150)}
+ else{view('<h1 class="t">You’re checked in</h1><p class="lead">Welcome, '+esc(r.first)+'. Please collect your room key'+((r.prefs&&r.prefs.keys>1)?"s":"")+' at reception — everything else is done.</p>'+
+  '<div class="card center"><div style="color:var(--muted);font-weight:600;margin-bottom:6px">Show this at reception</div><div class="ref">'+esc(r.ref)+"</div></div>"+
+  '<div class="card"><ul class="list done"><li>Registration submitted</li><li>'+(r.idS==="Verified"?"Passport verified on your phone":"ID")+'</li><li>'+(r.payS==="Paid"?"Payment completed on your phone":"No payment due")+'</li><li>Checked in</li></ul></div>'+
+  '<p class="note">Reception only needs to hand over the key. Your room number is shared with your key, never spoken aloud.</p>')}
+ bar(["|",{label:"Done",act:"done"}])}
 
 /* =====================================================================
    CHECK-OUT
    ===================================================================== */
-function coFind(){S.step=0;prog(CO_STEPS,0);
+function coFind(){S.step=0;prog(CO_STEPS,"Find stay");
  view('<h1 class="t">Ready to check out?</h1><p class="lead">Please enter your room number and last name.</p>'+
  '<div class="field"><label>Room number</label><input data-osk="num" data-max="4" id="room" placeholder="e.g. 1208" autocomplete="off" inputmode="numeric"></div>'+
  '<div class="field"><label>Last name</label><input data-osk="alpha" data-max="20" id="last" placeholder="As on your booking" autocomplete="off"></div>'+
  '<p class="note"><span class="sim">Demo</span> <button type="button" class="chip" data-act="fillD" style="padding:6px 12px">Room 1208 · Lim</button> <button type="button" class="chip" data-act="fillE" style="padding:6px 12px">Room 0915 · Sato</button></p>');
  bindInputs();refreshBar=function(){var a=($("#room")||{}).value||"",b=($("#last")||{}).value||"";bar([{label:"I need assistance",act:"assist0",ghost:1},"|",{label:"Find my stay",act:"coLookup",dis:a.length<3||b.length<2}])};refreshBar()}
-function coBill(){S.step=2;prog(CO_STEPS,2);var r=SimPMS.get(S.id),bal=balanceOf(r);
+function coBill(){S.step=2;prog(CO_STEPS,"Your bill");var r=SimPMS.get(S.id),bal=balanceOf(r);
  view('<h1 class="t">Your bill · Room '+esc(r.roomNo)+'</h1><p class="lead">'+esc(r.first+" "+r.last)+" · "+day(r.arr)+" → "+day(r.dep)+'</p><div class="card"><table class="folio">'+
  r.folio.map(function(l){return"<tr><td>"+esc(l[0])+'</td><td class="a">'+(l[2]?money(l[2]):esc(l[1]))+"</td></tr>"}).join("")+
  (r.paid?'<tr><td>Payments received</td><td class="a">− '+money(r.paid)+"</td></tr>":"")+'<tr class="tot"><td>Balance</td><td class="a">'+money(bal)+"</td></tr></table></div>"+
  '<p class="note"><span class="sim">Fictional amounts</span> Not Carlton prices, taxes or policies.</p>');
  bar([{label:"Question about my bill",act:"assistBill",ghost:1},"|",{label:"My bill is correct",act:"coSettle"}])}
-function coSettle(){S.step=3;prog(CO_STEPS,3);var r=SimPMS.get(S.id),bal=balanceOf(r);
+function coSettle(){S.step=3;prog(CO_STEPS,"Settle");var r=SimPMS.get(S.id),bal=balanceOf(r),c=cfg();
+ if(!c.express)return SimPMS.handoff(S.id,"Express check-out not offered in this setup","Check-out").then(function(h){assistScreen(h,"Check-out is completed at reception in this setup.")});
  if(bal<=0){view('<h1 class="t">Nothing left to pay</h1><p class="lead">Your balance is settled, so you can use express check-out.</p><span class="pill ok">✓ Balance '+money(0)+"</span>");bar(["|",{label:"Continue",act:"coConfirm"}]);return}
- view('<h1 class="t">Balance of '+money(bal)+'</h1><p class="lead">You can settle it at reception, or try the simulated phone payment.</p><div class="opts">'+
- '<button type="button" class="opt" data-act="coAtDesk">Settle at reception<span style="color:var(--muted);font-weight:500">We’ll let them know</span></button>'+
- '<button type="button" class="opt" data-act="coPhone">Pay on my phone <span class="sim">Simulated</span></button></div>');bar([{label:"Back",act:"coBill",ghost:1}])}
-function coPhone(){var r=SimPMS.get(S.id);S.txn=S.txn||code("TX");
- view('<h1 class="t">Pay on your phone</h1><p class="lead">Amount: <b>'+money(balanceOf(r))+'</b></p><div class="card"><div class="qrrow"><div class="qrbox" id="qr"></div><p class="note" style="margin:0"><span class="sim">Simulated</span> This QR does not open a payment page and no card details are collected. Use the buttons below to simulate the result.</p></div></div>');
- drawQR($("#qr"),"SIMULATED-PAYMENT-"+S.txn);bar([{label:"Simulate decline",act:"payNo",ghost:1},"|",{label:"Simulate payment received",act:"payYes"}])}
-function coConfirm(){S.step=4;prog(CO_STEPS,4);var r=SimPMS.get(S.id);
- view('<h1 class="t">Check out of room '+esc(r.roomNo)+'?</h1><p class="lead">Once confirmed, your stay will be closed and your room key will no longer be needed.</p><span class="pill ok">✓ Balance settled</span>');
+ if(!c.mobilePay)return SimPMS.handoff(S.id,"Balance "+money(bal)+" to settle at reception","Check-out").then(function(h){assistScreen(h,"Your balance of "+money(bal)+" is settled at reception.")});
+ S.sid=S.sid||sid();S.tasks=["pay"];var url=portalUrl({session:S.sid,task:"payment",amount:bal,purpose:"balance",portal:c.portal});
+ view('<h1 class="t">Balance of '+money(bal)+'</h1><p class="lead">Scan with your phone to pay securely on your own device, or settle at reception.</p>'+
+ '<div class="card"><div class="qrrow"><div class="qrbox" id="qr"></div><div style="flex:1;min-width:0"><div class="status"><div><b>Payment · '+money(bal)+'</b><span data-st="pay">'+stChip(r.payS||"Not started")+'</span></div></div><div class="waitrow" id="waitrow"><span class="dotp"></span><span style="color:var(--ink2);font-weight:600">Waiting for your phone…</span></div><div id="phoneMsg"></div></div></div>'+
+ '<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--plum);font-weight:600">Can’t scan the code?</summary><div class="linkbox">'+esc(url)+'</div></details></div>'+
+ '<div class="pres"><div class="h">Presenter only · simulate what the phone sends back</div><div class="row"><button type="button" data-sim="pay:Paid">Payment received</button><button type="button" data-sim="pay:Declined">Payment declined</button><button type="button" data-sim="pay:Pending">Payment pending</button></div></div>');
+ drawQR($("#qr"),url,KIOSK?240:190);coPayBar();
+ POLL=setInterval(function(){var s=sessGet(S.sid);if(s.pay&&s.pay!==S.lastPay){S.lastPay=s.pay;SimPMS.setPay(S.id,s.pay,"Guest phone (same browser)",s.txn);phoneRefresh();coPayBar()}},1200)}
+function coPayBar(){var ok=(SimPMS.get(S.id).payS==="Paid");bar([{label:"Pay at reception",act:"coAtDesk",ghost:1},"|",{label:ok?"Continue":"Waiting for phone…",act:"coConfirm",dis:!ok}])}
+function coConfirm(){S.step=4;prog(CO_STEPS,"Check out");var r=SimPMS.get(S.id);
+ view('<h1 class="t">Check out of room '+esc(r.roomNo)+'?</h1><p class="lead">Once confirmed, your stay will be closed'+(cfg().digitalKey?" and your digital key will stop working":"")+'.</p><span class="pill ok">✓ Balance settled</span>');
  bar([{label:"Not yet",act:"coBill",ghost:1},"|",{label:"Check out now",act:"coDo"}])}
-function coInvoice(){S.step=5;prog(CO_STEPS,5);var r=SimPMS.get(S.id),em=r.email.replace(/^(.).*(@.*)$/,"$1••••$2");
+function coInvoice(){S.step=5;prog(CO_STEPS,"Invoice");var r=SimPMS.get(S.id),c=cfg(),em=r.email.replace(/^(.).*(@.*)$/,"$1••••$2");
  view('<h1 class="t">You’re checked out</h1><p class="lead">Thank you, '+esc(r.first)+'. Where should we send your invoice?</p><div class="card"><dl class="kv"><dt>Email on file</dt><dd>'+esc(em)+"</dd></dl></div>"+
- '<div class="card"><div style="font-weight:700;color:var(--plum);margin-bottom:8px">Your room card</div><p style="margin:0;line-height:1.5">Please return your room card at reception on your way out.</p></div>'+
- (r.invoice?'<span class="pill ok">✓ '+esc(r.invoice)+"</span>":""));
+ '<div class="card"><div style="font-weight:700;color:var(--plum);margin-bottom:8px">Your room key</div><p style="margin:0;line-height:1.5">'+
+ (c.digitalKey?"Your digital key has been deactivated (simulated). ":"")+(c.physicalKey||!c.digitalKey?"Please return your room card at reception on your way out.":"Nothing to return.")+"</p></div>"+
+ (r.invoice?'<span class="pill ok">✓ '+esc(r.invoice)+" · no real email sent</span>":""));
  bar(r.invoice?["|",{label:"Continue",act:"coBye"}]:[{label:"Skip",act:"coBye",ghost:1},"|",{label:"Send invoice",act:"coSend"}])}
-function coBye(){S.step=6;prog(CO_STEPS,6);
+function coBye(){S.step=6;prog(CO_STEPS,"Done");S.finished=true;
  view('<h1 class="t">Thank you for staying with us</h1><p class="lead">Safe travels. Anything else before you go?</p><div class="opts">'+
  [["Getting to the airport","Ask Clara “How do I get to Changi Airport?” or visit reception to arrange transport."],["A taxi","Ask Clara about taxis, or our doorman can help you outside the main entrance."],["Help with luggage","Our reception team can store or carry your luggage."]].map(function(x){return'<details class="card" style="margin:0"><summary style="font-weight:600;cursor:pointer">'+x[0]+'</summary><p style="margin:10px 0 0;color:var(--ink2)">'+x[1]+"</p></details>"}).join("")+"</div>");
  bar(["|",{label:"Done",act:"done"}])}
@@ -504,70 +650,135 @@ var A={
  fillD:function(){$("#room").value="1208";$("#last").value="LIM";refreshBar()},
  fillE:function(){$("#room").value="0915";$("#last").value="SATO";refreshBar()},
  find:function(){var ref=$("#ref").value,last=$("#last").value;loading("Looking for your booking…");
-  SimPMS.lookupReservation(ref,last).then(function(r){S.id=r.id;S.phone=r.phone;verifyScreen(CI_STEPS)}).catch(function(e){errorScreen(e,"ci")})},
+  SimPMS.lookupReservation(ref,last).then(function(r){S.id=r.id;S.phone=r.phone;verifyScreen(ciSteps())}).catch(function(e){errorScreen(e,"ci")})},
  coLookup:function(){var room=$("#room").value,last=$("#last").value;loading("Looking for your stay…");
   SimPMS.lookupInHouse(room,last).then(function(r){S.id=r.id;S.phone=r.phone;verifyScreen(CO_STEPS)}).catch(function(e){errorScreen(e,"co")})},
  verify:function(){var c=$("#vc").value;S.tries=(S.tries||0)+1;loading("Checking your code…");
-  SimPMS.verify(S.id,c).then(function(){S.tries=0;MODE==="checkin"?ciConfirm():coBill()}).catch(function(e){
-   if(S.tries>=3){SimPMS.assist(S.id,"Verification failed 3 times").then(function(h){assistScreen(h,"We couldn’t verify the code.")});return}
+  SimPMS.verify(S.id,c).then(function(){S.tries=0;MODE==="checkin"?ciConfirm():coBill()}).catch(function(){
+   if(S.tries>=3){SimPMS.handoff(S.id,"Verification failed 3 times").then(function(h){assistScreen(h,"We couldn’t verify the code.")});return}
    view('<h1 class="t">That code didn’t match</h1><p class="lead">Please try again. '+(3-S.tries)+" attempt"+(3-S.tries>1?"s":"")+" left.</p>");bar([{label:"Get help at reception",act:"assist",ghost:1},"|",{label:"Try again",act:"reverify"}])})},
- reverify:function(){verifyScreen(MODE==="checkin"?CI_STEPS:CO_STEPS)},
+ reverify:function(){verifyScreen(MODE==="checkin"?ciSteps():CO_STEPS)},
  assist0:function(){assistScreen(null,"Guest asked for help before identifying the booking")},
- assist:function(){if(!S.id)return assistScreen(null,"Guest asked for help");SimPMS.assist(S.id,"Guest asked for help").then(function(h){assistScreen(h,"You asked for help.")})},
- assistWrong:function(){SimPMS.assist(S.id,"Reservation details not correct").then(function(h){assistScreen(h,"Your reservation details need checking.")})},
- assistRoom:function(){SimPMS.assist(S.id,"Early arrival, room not ready").then(function(h){assistScreen(h,"Early arrival — room not ready yet.")})},
- assistBill:function(){SimPMS.assist(S.id,"Question about the bill",'Check-out').then(function(h){assistScreen(h,"Question about the bill.")})},
- ciRoom:ciRoom, ciRoomBack:function(){S.ready?ciConfirm():ciRoom()}, ciDetails:ciDetails, ciPrefs:ciPrefs, ciReview:ciReview, ciSubmit:ciSubmit,
+ assist:function(){if(!S.id)return assistScreen(null,"Guest asked for help");SimPMS.handoff(S.id,"Guest asked for help").then(function(h){assistScreen(h,"You asked for help.")})},
+ assistWrong:function(){SimPMS.handoff(S.id,"Reservation details not correct").then(function(h){assistScreen(h,"Your reservation details need checking.")})},
+ assistBill:function(){SimPMS.handoff(S.id,"Question about the bill","Check-out").then(function(h){assistScreen(h,"Question about the bill.")})},
+ ciDetails:ciDetails, ciPrefs:ciPrefs, ciReview:ciReview, ciSubmit:ciSubmit, ciComplete:ciComplete, ciBackConfirm:function(){ciConfirm()},
+ ciDesk:function(){var why=S.tasks.filter(function(t){var s=taskState(t);return s!=="Verified"&&s!=="Paid"}).map(function(t){return t==="id"?"ID at reception":"payment at reception"});
+  if(taskState("pay")==="Pending")why.push("payment pending, do not charge twice");stopPoll();
+  SimPMS.handoff(S.id,"Guest chose reception for "+why.join(", ")).then(function(){ciComplete()})},
  keyMinus:function(){S.prefs.keys=Math.max(1,S.prefs.keys-1);$("#keys").textContent=S.prefs.keys},
  keyPlus:function(){S.prefs.keys=Math.min(4,S.prefs.keys+1);$("#keys").textContent=S.prefs.keys},
- coSettle:coSettle, coBill:coBill, coConfirm:coConfirm, coPhone:coPhone, coBye:coBye,
- coAtDesk:function(){SimPMS.assist(S.id,"Balance to settle at reception",'Check-out').then(function(h){assistScreen(h,"Balance to settle at reception.")})},
- payYes:function(){if(S.busy)return;S.busy=true;loading("Confirming your payment…");SimPMS.pay(S.id,true,S.txn).then(function(){S.busy=false;S.txn=null;coConfirm()}).catch(function(e){S.busy=false;errorScreen(e,"co")})},
- payNo:function(){if(S.busy)return;S.busy=true;loading("Confirming your payment…");SimPMS.pay(S.id,false,S.txn).catch(function(e){S.busy=false;errorScreen(e,"co")})},
- payagain:coPhone,
+ coSettle:coSettle, coBill:coBill, coConfirm:coConfirm, coBye:coBye,
+ coAtDesk:function(){stopPoll();SimPMS.handoff(S.id,"Balance to settle at reception"+(SimPMS.get(S.id).payS==="Pending"?" (phone payment pending, do not charge twice)":""),"Check-out").then(function(h){assistScreen(h,"Balance to settle at reception.")})},
  coDo:function(){if(S.busy)return;S.busy=true;loading("Checking you out…");SimPMS.checkout(S.id).then(function(){S.busy=false;coInvoice()}).catch(function(e){S.busy=false;
   if(e.code==="BALANCE")return coSettle();errorScreen(e,"co")})},
  coSend:function(){var r=SimPMS.get(S.id);loading("Sending your invoice…");SimPMS.invoice(S.id,r.email.replace(/^(.).*(@.*)$/,"$1••••$2")).then(coInvoice)}
 };
-document.addEventListener("click",function(e){var t=e.target.closest("[data-act]");if(t&&!t.disabled&&A[t.dataset.act]){A[t.dataset.act]();return}
+document.addEventListener("click",function(e){if(MODE==="staff"||MODE==="mobile")return;
+ var t=e.target.closest("[data-act]");if(t&&!t.disabled&&A[t.dataset.act]){A[t.dataset.act]();return}
+ var sm=e.target.closest("[data-sim]");if(sm){var p=sm.dataset.sim.split(":");
+  if(p[0]==="id"){SimPMS.setId(S.id,p[1],"Presenter (simulated)");S.lastId=p[1]}else{var res=SimPMS.setPay(S.id,p[1],"Presenter (simulated)",S.txn||(S.txn=code("TX")));S.lastPay=p[1];if(res.dup){var m=$("#phoneMsg");if(m)m.innerHTML='<p class="note">Already paid — duplicate payment prevented.</p>'}}
+  phoneRefresh();if(MODE==="checkout")coPayBar();return}
  var n=e.target.closest("[data-nat]");if(n){S.reg.nat=n.dataset.nat;document.querySelectorAll("[data-nat]").forEach(function(x){x.setAttribute("aria-pressed",x===n)});return}
  var g=e.target.closest("[data-tog]");if(g){S.reg[g.dataset.tog]=!S.reg[g.dataset.tog];g.setAttribute("aria-pressed",S.reg[g.dataset.tog]);return}
- var g2=e.target.closest("[data-tog2]");if(g2){S.accept=!S.accept;g2.setAttribute("aria-pressed",S.accept);bar([{label:"Back",act:"ciPrefs",ghost:1},"|",{label:"Submit registration",act:"ciSubmit",dis:!S.accept}]);return}
- var p=e.target.closest("[data-pref]");if(p){var k=p.dataset.pref;S.prefs[k]=!S.prefs[k];p.setAttribute("aria-pressed",S.prefs[k])}});
+ var g2=e.target.closest("[data-tog2]");if(g2){S.accept=!S.accept;g2.setAttribute("aria-pressed",S.accept);reviewBar();return}
+ var p2=e.target.closest("[data-pref]");if(p2){var k=p2.dataset.pref;S.prefs[k]=!S.prefs[k];p2.setAttribute("aria-pressed",S.prefs[k])}});
 
 /* =====================================================================
-   STAFF — simulated front-desk view
+   MOBILE GUEST PORTAL (?mode=mobile) — what the guest’s phone opens.
+   Works on its own on any phone. Simulated: no camera, no card details,
+   no real key. Writes its result to this browser’s storage only.
+   ===================================================================== */
+var M={};
+function mobile(){var s=Q.get("session")||"S-DEMO00",task=(Q.get("task")||"all").toLowerCase(),tasks=(Q.get("tasks")||"").split(",").filter(Boolean);
+ if(task==="identity")tasks=["id"];else if(task==="payment")tasks=["pay"];else if(task==="key")tasks=["key"];else if(!tasks.length)tasks=["id","pay"];
+ M={sid:s,tasks:tasks,amount:+(Q.get("amount")||0),purpose:Q.get("purpose")||"deposit",hotel:Q.get("portal")==="hotel"};
+ $("#topNote").innerHTML="<b>"+(M.hotel?"Online check-in":"Clara · on your phone")+"</b>"+(M.hotel?"Hotel portal (simulated)":"Secure session");$("#progWrap").innerHTML="";$("#app").classList.add("mob");
+ if(tasks.length===1)return tasks[0]==="id"?mId():tasks[0]==="pay"?mPay():mKey();mHome()}
+function mState(){return sessGet(M.sid)}
+function mHome(){var st=mState();
+ var item=function(t,label,sub,stt){return'<button type="button" class="opt" data-m="'+t+'"><span>'+label+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:3px">'+sub+"</small></span>"+stChip(stt)+"</button>"};
+ view('<h1 class="t">Continue your check-in</h1><p class="lead">You started at Clara in the lobby. Finish these steps here, privately, then look back at the kiosk.</p>'+
+ '<div class="card"><dl class="kv"><dt>Session</dt><dd>'+esc(M.sid)+' <span class="sim">Demo</span></dd><dt>Booking</dt><dd>Carlton Hotel Singapore</dd></dl></div><div class="opts">'+
+ (M.tasks.indexOf("id")>=0?item("id","Verify your passport","Photo page and a quick selfie",st.id||"Not started"):"")+
+ (M.tasks.indexOf("pay")>=0?item("pay",M.purpose==="balance"?"Pay your balance":M.purpose==="room"?"Pay room charges and deposit":"Security deposit",money(M.amount)+" · secure payment",st.pay||"Not started"):"")+
+ "</div>"+(M.tasks.every(function(t){return(t==="id"&&st.id==="Verified")||(t==="pay"&&st.pay==="Paid")})?'<div class="card" style="margin-top:14px;background:var(--okbg);border-color:#bfe0c9"><b>All done on your phone.</b><p style="margin:6px 0 0">Look back at the kiosk to finish check-in.</p></div>':"")+
+ '<p class="note" style="margin-top:14px"><span class="sim">Demonstration</span> No passport images, card numbers or personal data are collected. In production this page is served by the hotel’s systems and the kiosk updates automatically.</p>');bar(null)}
+function mId(step){var st=mState();step=step||"intro";
+ if(st.id==="Verified"&&step==="intro")step="ok";
+ if(step==="intro"){view('<h1 class="t">Verify your passport</h1><p class="lead">Two quick steps: the photo page of your passport, then a selfie to match.</p><ul class="list"><li>Use good light, no glare</li><li>Keep the whole page in the frame</li></ul><p class="note" style="margin-top:14px"><span class="sim">Simulated</span> The camera is not opened and nothing is uploaded.</p>');
+  bar([{label:"Back",act:"mHome",ghost:1},"|",{label:"Start",act:"mIdCap"}])}
+ else if(step==="cap"){view('<h1 class="t">Photo page</h1><div class="passport">Passport photo page<br><small style="font-weight:500">(simulated capture)</small></div><p class="lead">Hold the passport flat and tap Capture.</p>');bar([{label:"Back",act:"mId",ghost:1},"|",{label:"Capture",act:"mIdSelfie"}])}
+ else if(step==="selfie"){view('<h1 class="t">Quick selfie</h1><div class="passport" style="aspect-ratio:1;max-width:240px;border-radius:50%">Face match<br><small style="font-weight:500">(simulated)</small></div><p class="lead">Look at the camera and tap Capture.</p><button type="button" class="chip" data-act="mFail">Demo: make this check fail</button>');bar([{label:"Back",act:"mIdCap",ghost:1},"|",{label:"Capture",act:"mIdRun"}])}
+ else if(step==="run"){loading("Checking your passport…");setTimeout(function(){var ok=!M.forceFail;M.forceFail=false;sessSet(M.sid,{id:ok?"Verified":"Failed"});mId(ok?"ok":"fail")},1600)}
+ else if(step==="ok"){view('<h1 class="t">Passport verified</h1><span class="pill ok">✓ Verified (simulated)</span><p class="lead" style="margin-top:14px">'+(M.tasks.length>1?"Next step is below.":"Look back at the kiosk to continue.")+'</p>');bar(M.tasks.length>1?["|",{label:"Continue",act:"mHome"}]:null)}
+ else if(step==="fail"){view('<h1 class="t">We couldn’t verify it</h1><span class="pill bad">Not verified (simulated)</span><p class="lead" style="margin-top:14px">Please try again in better light, or our reception team will check your passport.</p>');bar([{label:"Use reception",act:"mHome",ghost:1},"|",{label:"Try again",act:"mId"}])}}
+function mPay(step){var st=mState();step=step||"review";
+ if(st.pay==="Paid"&&step==="review")step="ok";
+ if(step==="review"){view('<h1 class="t">'+(M.purpose==="balance"?"Pay your balance":M.purpose==="room"?"Room charges and deposit":"Security deposit")+'</h1><div class="card"><dl class="kv"><dt>Amount</dt><dd>'+money(M.amount)+'</dd><dt>Purpose</dt><dd>'+(M.purpose==="balance"?"Final balance of your stay":M.purpose==="room"?"Room charges, plus a refundable hold":"Refundable hold, released at check-out")+'</dd></dl></div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:8px">Card</div><div class="passport" style="aspect-ratio:auto;padding:18px;max-width:none;margin:0">Payment form of the hotel’s gateway<br><small style="font-weight:500">(not shown in this demo — no card details collected)</small></div></div><p class="note"><span class="sim">Demo</span> <button type="button" class="chip" data-act="mDecl">Make it decline</button> <button type="button" class="chip" data-act="mPend">Make it stay pending</button></p>');
+  bar([{label:"Back",act:"mHome",ghost:1},"|",{label:"Authorise "+money(M.amount),act:"mPayRun"}])}
+ else if(step==="run"){if(st.pay==="Paid")return mPay("ok");loading("Processing payment…");sessSet(M.sid,{pay:"Processing"});setTimeout(function(){var r=M.force||"Paid";M.force=null;sessSet(M.sid,{pay:r,txn:"TX-"+M.sid.slice(2)});mPay(r==="Paid"?"ok":r==="Declined"?"declined":"pending")},1600)}
+ else if(step==="ok"){view('<h1 class="t">Payment received</h1><span class="pill ok">✓ '+money(M.amount)+' (simulated)</span><p class="lead" style="margin-top:14px">Look back at the kiosk to continue. A second payment is blocked for this session.</p>');bar(M.tasks.length>1?["|",{label:"Continue",act:"mHome"}]:null)}
+ else if(step==="declined"){view('<h1 class="t">Payment declined</h1><span class="pill bad">No money taken (simulated)</span><p class="lead" style="margin-top:14px">Try another card, or pay at reception.</p>');bar([{label:"Back",act:"mHome",ghost:1},"|",{label:"Try again",act:"mPay"}])}
+ else if(step==="pending"){view('<h1 class="t">Payment pending</h1><span class="pill warn">Being confirmed (simulated)</span><p class="lead" style="margin-top:14px"><b>Please don’t pay again.</b> Reception will confirm it with you.</p>');bar(["|",{label:"OK",act:"mHome"}])}}
+function mKey(){view('<h1 class="t">Your digital key</h1><div class="keycard"><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.8">Carlton Hotel Singapore</div><div class="r" style="margin-top:10px">Room key</div><small>Room number shown in the hotel’s app in production</small></div>'+
+ '<button type="button" class="btn grow" data-act="mUnlock" style="width:100%">Hold near the door to unlock</button><div id="unl" style="margin-top:12px"></div>'+
+ '<p class="note" style="margin-top:14px"><span class="sim">Simulated</span> This demo creates no access credential and cannot unlock any door. In production the key comes from the hotel’s door-lock system and activates only when the room is ready.</p>');bar(null)}
+document.addEventListener("click",function(e){if(MODE!=="mobile")return;var t=e.target.closest("[data-m]");if(t){var k=t.dataset.m;return k==="id"?mId():mPay()}
+ var a=e.target.closest("[data-act]");if(!a||a.disabled)return;var x=a.dataset.act;
+ if(x==="mHome")mHome();else if(x==="mId")mId();else if(x==="mIdCap")mId("cap");else if(x==="mIdSelfie")mId("selfie");else if(x==="mIdRun")mId("run");
+ else if(x==="mFail"){M.forceFail=true;a.textContent="Next check will fail ✓"}else if(x==="mDecl"){M.force="Declined";a.textContent="Will decline ✓"}else if(x==="mPend"){M.force="Pending";a.textContent="Will stay pending ✓"}
+ else if(x==="mPay")mPay();else if(x==="mPayRun")mPay("run");else if(x==="mUnlock")$("#unl").innerHTML='<span class="pill ok">✓ Unlock signal sent (simulated)</span>'});
+
+/* =====================================================================
+   STAFF — simulated front-desk view (+ demo configuration)
    ===================================================================== */
 var SEL=null;
+function workload(c){var n=0,L=[];if(c.staffVerify||!c.mobileId){n++;L.push("ID")}if(c.deposit&&!c.mobilePay){n++;L.push("deposit")}if(!(c.mobileId&&(!c.deposit||c.mobilePay)&&!c.staffVerify)){n++;L.push("check-in")}if(c.physicalKey||!c.digitalKey){n++;L.push("key")}return{n:n,L:L}}
 function staff(){$("#topNote").innerHTML="<b>Front desk</b>Simulated view";$("#progWrap").innerHTML="";bar(null);$("#app").classList.add("wide");
- var d=load(),recs=d.recs;
- var groups=[["Registered by Clara · waiting for front desk",function(r){return r.handoff&&r.handoff.type==="Check-in"&&r.status!=="Checked in"}],
-  ["Guests asking for help",function(r){return r.needsHelp}],
-  ["Arriving today",function(r){return r.arr===0&&r.status==="Reserved"&&!r.needsHelp}],
-  ["Departing today",function(r){return r.status==="In-house"&&!r.needsHelp}],
-  ["Completed",function(r){return r.status==="Checked in"||r.status==="Checked out"}]];
- if(!SEL&&recs.length)SEL=(recs.find(function(r){return r.handoff})||recs[0]).id;var sel=recs.find(function(r){return r.id===SEL});
- var left=groups.map(function(g){var L=recs.filter(g[1]);return'<div class="sec"><h2>'+g[0]+" ("+L.length+")</h2>"+(L.length?L.map(function(r){var b=balanceOf(r);
-  return'<button type="button" class="rec" data-sel="'+r.id+'" aria-current="'+(r.id===SEL)+'"><span><b>'+esc(r.first+" "+r.last)+"</b><small>"+esc(r.ref)+(r.roomNo?" · Room "+esc(r.roomNo):"")+" · "+esc(r.type)+"</small></span><span>"+pillFor(r,b)+"</span></button>"}).join(""):'<p class="note">None</p>')+"</div>"}).join("");
- view('<div class="cols"><div><h1 class="t" style="font-size:34px">Front desk</h1><p class="lead">What Clara has already done, and what is left for reception. <span class="sim">Simulated</span> Not Carlton’s PMS.</p>'+
-  '<div class="card"><label class="tog"><input type="checkbox" id="outage"'+(d.flags.outage?" checked":"")+'> Simulate booking system outage</label><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn ghost" id="reset">Reset demo data</button></div>'+
-  (STORAGE_OK?"":'<p class="note" style="margin:12px 0 0">Browser storage is blocked here, so data lives only until this page is closed.</p>')+"</div>"+left+"</div>"+
-  '<div>'+(sel?detail(sel):"")+'<div class="sec"><h2>Activity</h2><div class="card"><ul class="tl">'+(d.log.length?d.log.slice(0,14).map(function(l){return'<li class="'+(l.who==="Clara"?"c":"")+'"><b>'+esc(l.who)+"</b> · "+esc(l.ref)+" · "+esc(l.msg)+"<br><small>"+esc(l.t)+"</small></li>"}).join(""):"<li>No activity yet</li>")+"</ul></div></div></div></div>");
+ var d=load(),recs=d.recs,c=d.cfg;
+ var groups=[["Guests asking for help",function(r){return r.needsHelp}],
+  ["Ready for the front desk",function(r){return !r.needsHelp&&r.arr===0&&r.status!=="In-house"&&(r.reg==="Submitted"||r.handoff)&&pending(r,c).length>0}],
+  ["Arriving today · not started",function(r){return !r.needsHelp&&r.arr===0&&r.status==="Reserved"&&r.reg!=="Submitted"&&!r.handoff}],
+  ["Departing today",function(r){return !r.needsHelp&&r.status==="In-house"}],
+  ["Completed",function(r){return !r.needsHelp&&((r.status==="Checked in"&&pending(r,c).length===0)||r.status==="Checked out")}]];
+ if(!SEL&&recs.length)SEL=(recs.find(function(r){return r.handoff||r.reg==="Submitted"&&r.arr===0})||recs[0]).id;var sel=recs.find(function(r){return r.id===SEL});
+ var left=groups.map(function(g){var L=recs.filter(g[1]);return'<div class="sec"><h2>'+g[0]+" ("+L.length+")</h2>"+(L.length?L.map(function(r){
+  return'<button type="button" class="rec" data-sel="'+r.id+'" aria-current="'+(r.id===SEL)+'"><span><b>'+esc(r.first+" "+r.last)+"</b><small>"+esc(r.ref)+(r.roomNo?" · Room "+esc(r.roomNo):"")+" · "+esc(r.type)+"</small></span><span>"+pillFor(r,c)+"</span></button>"}).join(""):'<p class="note">None</p>')+"</div>"}).join("");
+ var wl=Object.keys(PRESETS).map(function(k){var w=workload(PRESETS[k].cfg);return"<tr><td>"+esc(PRESETS[k].name)+"</td><td>"+w.n+"</td><td>"+esc(w.L.join(", ")||"none")+"</td></tr>"}).join("");
+ var conf='<div class="card"><div style="font-weight:700;color:var(--plum);margin-bottom:4px">Demo hotel capabilities <span class="sim">Demonstration</span></div><p class="note" style="margin:6px 0 10px">Not Carlton’s confirmed setup. Applies to the next guest session on this browser. On the kiosk itself, tap the Carlton logo three times.</p><div class="presets">'+
+  Object.keys(PRESETS).map(function(k){return'<button type="button" data-spreset="'+k+'" aria-pressed="'+(d.preset===k)+'">'+esc(PRESETS[k].name)+"<small>"+esc(PRESETS[k].desc)+"</small></button>"}).join("")+'</div>'+
+  '<div class="togs">'+CAPS.map(function(x){return'<label class="tog"><input type="checkbox" data-cap="'+x[0]+'"'+(c[x[0]]?" checked":"")+"> "+esc(x[1])+"</label>"}).join("")+
+  '<label class="tog"><input type="checkbox" data-portal'+(c.portal==="hotel"?" checked":"")+'> Hand off to the hotel’s own mobile portal (e.g. Duve) instead of a Clara page</label></div>'+
+  '<table class="wl"><thead><tr><th>Preset</th><th>Desk tasks per arrival</th><th>Which</th></tr></thead><tbody>'+wl+'</tbody></table>'+
+  '<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center"><label class="tog"><input type="checkbox" id="outage"'+(d.flags.outage?" checked":"")+'> Simulate booking system outage</label><span class="spacer" style="flex:1"></span><button type="button" class="btn ghost" id="reset">Reset demo data</button></div>'+
+  (STORAGE_OK?"":'<p class="note" style="margin:12px 0 0">Browser storage is blocked here, so data lives only until this page is closed.</p>')+"</div>";
+ view('<div class="cols"><div><h1 class="t" style="font-size:34px">Front desk</h1><p class="lead">What Clara and the guest’s phone already did, and what is left for reception. <span class="sim">Simulated</span> Not Carlton’s PMS.</p>'+conf+left+"</div>"+
+  '<div>'+(sel?detail(sel,c):"")+'<div class="sec"><h2>Activity</h2><div class="card"><p class="note" style="margin:0 0 10px">Source shown on each line: Clara and Front desk are real actions in this browser; “Guest phone (same browser)” came from a phone page opened on this browser; “Presenter (simulated)” and “Imported” are demonstration events, not live sync.</p><ul class="tl">'+(d.log.length?d.log.slice(0,16).map(function(l){return'<li class="'+(l.who==="Clara"?"c":"")+'"><b>'+esc(l.who)+"</b> · "+esc(l.ref)+" · "+esc(l.msg)+"<br><small>"+esc(l.t)+"</small></li>"}).join(""):"<li>No activity yet</li>")+"</ul></div></div></div></div>");
  $("#outage").addEventListener("change",function(e){var d=load();d.flags.outage=e.target.checked;save(d)});
  $("#reset").addEventListener("click",function(){SimPMS.reset();SEL=null;staff()})}
-function pillFor(r,b){if(r.status==="Checked in"||r.status==="Checked out")return'<span class="pill ok">'+r.status+"</span>";if(r.needsHelp)return'<span class="pill bad">Needs help</span>';
- if(r.handoff&&r.handoff.type==="Check-in")return'<span class="pill plum">Ready for desk</span>';if(r.status==="In-house")return b>0?'<span class="pill warn">'+money(b)+" due</span>":'<span class="pill ok">Express eligible</span>';
- return r.ready?'<span class="pill">Not started</span>':'<span class="pill warn">Room not ready</span>'}
-function detail(r){var h=r.handoff,b=balanceOf(r);
- var orig='<dl class="kv"><dt>Reference</dt><dd>'+esc(r.ref)+"</dd><dt>Stay</dt><dd>"+day(r.arr)+" → "+day(r.dep)+"</dd><dt>Room type</dt><dd>"+esc(r.type)+"</dd><dt>Guests</dt><dd>"+r.guests+"</dd><dt>Payment</dt><dd>"+esc(r.payment)+(b?" · "+money(b)+" due":"")+"</dd><dt>Status</dt><dd>"+esc(r.status)+"</dd>"+(r.housekeeping?"<dt>Housekeeping</dt><dd>"+esc(r.housekeeping)+"</dd>":"")+(r.invoice?"<dt>Invoice</dt><dd>"+esc(r.invoice)+"</dd>":"")+"</dl>";
- var clara=r.regData?'<ul class="list done"><li>Reservation found and verified'+(r.imported?" (opened from guest QR)":"")+"</li><li>Details confirmed · nationality "+esc(r.regData.nat)+"</li><li>Registration terms accepted (simulated)</li><li>Requests: "+esc([r.prefs.keys+" key"+(r.prefs.keys>1?"s":"")].concat(r.prefs.pillows?["extra pillows"]:[],r.prefs.luggage?["luggage help"]:[],r.prefs.late?["late check-out"]:[]).join(", "))+"</li></ul><p class=\"note\" style=\"margin:10px 0 0\">Submitted "+esc(r.submittedAt)+" · no re-typing needed</p>":'<p class="note" style="margin:0">'+(r.status==="Checked out"?"Express check-out completed by the guest with Clara · "+esc(r.checkedOutAt):"Nothing submitted through Clara yet.")+"</p>";
- var todo="";if(h){var all=h.done.map(function(t){return[t,1]}).concat(h.pending.map(function(t){return[t,0]}));
-  todo='<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px"><b style="color:var(--plum)">Remaining for front desk</b><span class="pill plum">'+esc(h.ref)+"</span></div>"+(h.reason?'<p class="note">'+esc(h.reason)+"</p>":"")+
-  '<div class="opts">'+all.map(function(x){var t=x[0],fin=t==="Complete final check-in"||t==="Complete check-out",blocked=fin&&h.pending.length>1;
-   return'<button type="button" class="opt" data-task="'+esc(t)+'" aria-pressed="'+!!x[1]+'"'+(x[1]||blocked?" disabled":"")+' style="'+(blocked?"opacity:.45":"")+'">'+esc(t)+(blocked?' <small style="color:var(--muted);font-weight:500">after the steps above</small>':"")+'<span class="tick"></span></button>'}).join("")+"</div></div>"}
- return'<div class="sec"><h2>'+esc(r.title+" "+r.first+" "+r.last)+'</h2><div class="card"><div style="font-weight:700;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">Reservation record</div>'+orig+'</div><div class="card"><div style="font-weight:700;color:var(--ok);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">Completed by guest with Clara</div>'+clara+"</div>"+todo+"</div>"}
+function pillFor(r,c){var p=pending(r,c);if(r.status==="Checked out")return'<span class="pill ok">Checked out</span>';if(r.needsHelp)return'<span class="pill bad">Needs help</span>';
+ if(r.status==="Checked in"&&!p.length)return'<span class="pill ok">Checked in</span>';
+ if(r.status==="Checked in")return'<span class="pill plum">Key to hand over</span>';
+ if(r.reg==="Submitted"&&r.arr===0)return'<span class="pill plum">'+p.length+" desk task"+(p.length>1?"s":"")+"</span>";
+ if(r.status==="In-house"){var b=balanceOf(r);return b>0?'<span class="pill warn">'+money(b)+" due</span>":'<span class="pill ok">Express eligible</span>'}
+ return isReady(r,c)?'<span class="pill">Not started</span>':'<span class="pill warn">Room not ready</span>'}
+function detail(r,c){var p=pending(r,c),b=balanceOf(r),arr=r.status!=="In-house"&&r.status!=="Checked out";
+ var grid='<div class="status">'+[["Reservation",r.status==="Reserved"?"Reserved":r.status],["Registration",r.reg||"Not started"],["Passport / ID",(r.idS||"Not started")+(r.idDesk?" at desk":"")],
+  ["Payment",arr?(dueOf(r,c)>0?(r.payS||"Due "+money(dueOf(r,c))):(r.payS||"Not required")):(b>0?money(b)+" due":"Settled")],["Room",isReady(r,c)?"Ready":"Not ready"],["Check-in",r.status==="Checked in"||r.status==="In-house"||r.status==="Checked out"?"Checked in":"Not yet"],
+  ["Room key",r.keyS||(r.status==="Checked out"?(r.access||"—"):"—")],["Handoff",r.handoff?r.handoff.ref:"—"]].map(function(x){return"<div><b>"+x[0]+"</b>"+stChip(x[1])+"</div>"}).join("")+"</div>";
+ var orig='<dl class="kv"><dt>Reference</dt><dd>'+esc(r.ref)+"</dd><dt>Stay</dt><dd>"+day(r.arr)+" → "+day(r.dep)+"</dd><dt>Room type</dt><dd>"+esc(r.type)+"</dd><dt>Guests</dt><dd>"+r.guests+"</dd><dt>Payment</dt><dd>"+esc(r.payment)+"</dd>"+(r.housekeeping?"<dt>Housekeeping</dt><dd>"+esc(r.housekeeping)+"</dd>":"")+(r.invoice?"<dt>Invoice</dt><dd>"+esc(r.invoice)+"</dd>":"")+"</dl>";
+ var clara=r.regData?'<ul class="list done"><li>Reservation found and verified'+(r.imported?" (copied from kiosk QR)":"")+"</li><li>Details confirmed · nationality "+esc(r.regData.nat)+"</li><li>Registration terms accepted (simulated)</li><li>Requests: "+esc([((r.prefs&&r.prefs.keys)||1)+" key"+(((r.prefs&&r.prefs.keys)||1)>1?"s":"")].concat(r.prefs&&r.prefs.pillows?["extra pillows"]:[],r.prefs&&r.prefs.luggage?["luggage help"]:[],r.prefs&&r.prefs.late?["late check-out"]:[]).join(", "))+"</li>"+(r.idS==="Verified"&&!r.idDesk?"<li>Passport verified on the guest’s phone</li>":"")+(r.payS==="Paid"?"<li>Payment completed on the guest’s phone</li>":"")+'</ul><p class="note" style="margin:10px 0 0">Submitted '+esc(r.submittedAt)+" · nothing to re-type</p>":'<p class="note" style="margin:0">'+(r.status==="Checked out"?"Express check-out completed with Clara · "+esc(r.checkedOutAt):"Nothing submitted through Clara yet.")+"</p>";
+ var todo=p.length?'<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px"><b style="color:var(--plum)">Remaining for front desk ('+p.length+')</b>'+(r.handoff?'<span class="pill plum">'+esc(r.handoff.ref)+"</span>":"")+'</div><div class="opts">'+p.map(function(t){var blocked=(t==="Complete check-in"&&p.some(function(x){return BEFORE_CI.test(x)}))||(t==="Complete check-out"&&p.length>1)||(/^Issue .*key/.test(t)&&r.status!=="Checked in"&&p.indexOf("Complete check-in")>=0);
+  return'<button type="button" class="opt" data-task="'+esc(t)+'" aria-pressed="false"'+(blocked?" disabled":"")+' style="'+(blocked?"opacity:.45":"")+'">'+esc(t)+(blocked?' <small style="color:var(--muted);font-weight:500">after the steps above</small>':"")+'<span class="tick"></span></button>'}).join("")+"</div></div>":'<div class="card"><span class="pill ok">✓ Nothing left for the front desk</span></div>';
+ return'<div class="sec"><h2>'+esc(r.title+" "+r.first+" "+r.last)+'</h2><div class="card">'+grid+'</div><div class="card"><div style="font-weight:700;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">Reservation record</div>'+orig+'</div><div class="card"><div style="font-weight:700;color:var(--ok);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">Completed by the guest with Clara</div>'+clara+"</div>"+todo+"</div>"}
 document.addEventListener("click",function(e){if(MODE!=="staff")return;var s=e.target.closest("[data-sel]");if(s){SEL=s.dataset.sel;staff();return}
+ var pr=e.target.closest("[data-spreset]");if(pr){applyPreset(pr.dataset.spreset);staff();return}
  var t=e.target.closest("[data-task]");if(t&&!t.disabled){SimPMS.staffDo(SEL,t.dataset.task);staff()}});
+document.addEventListener("change",function(e){if(MODE!=="staff")return;var cp=e.target.closest("[data-cap]");var d;
+ if(cp){d=load();d.cfg[cp.dataset.cap]=cp.checked;d.preset="custom";save(d);staff();return}
+ if(e.target.closest("[data-portal]")){d=load();d.cfg.portal=e.target.checked?"hotel":"clara";save(d);staff()}});
 window.addEventListener("storage",function(e){if(MODE==="staff"&&e.key===KEY)staff()});
 function importFromHash(){var m=location.hash.match(/^#h=(.+)$/);if(!m)return;try{var p=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));var r=SimPMS.importHandoff(p);if(r)SEL=r.id}catch(e){}
  history.replaceState(null,"",location.pathname+location.search)}
@@ -576,24 +787,22 @@ function importFromHash(){var m=location.hash.match(/^#h=(.+)$/);if(!m)return;tr
    LAUNCHER — browser testing and notes for the team
    ===================================================================== */
 function launcher(){$("#topNote").innerHTML="<b>Demo launcher</b>Not shown to guests";$("#progWrap").innerHTML="";bar(null);$("#app").classList.add("wide");
- var base=location.origin+location.pathname,d=load();
+ var b=base(),d=load();
  var link=function(m,l){return'<a class="btn'+(m==="staff"?" ghost":"")+'" href="?mode='+m+'">'+l+"</a>"};
- view($("#doc").innerHTML.replace(/\{BASE\}/g,esc(base)).replace("{LINKS}",link("checkin","Open check-in")+" "+link("checkout","Open check-out")+" "+link("staff","Open front desk"))
-  );
- $("#demoRows").innerHTML=d.recs.map(function(r){return"<tr><td>"+esc(r.note)+"</td><td><code>"+esc(r.roomNo?"Room "+r.roomNo:r.ref)+"</code></td><td><code>"+esc(r.last)+"</code></td><td>"+esc(r.status)+"</td></tr>"}).join("");
- document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.dataset.copy).innerText;
-  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent="Copied"}).catch(function(){b.textContent="Select and copy"})})})}
+ view($("#doc").innerHTML.replace(/\{BASE\}/g,esc(b)).replace("{LINKS}",link("checkin","Open check-in")+" "+link("checkout","Open check-out")+" "+link("staff","Open front desk")+' <a class="btn ghost" href="?mode=mobile&session=S-DEMO01&task=all&tasks=id,pay&amount=200.00&purpose=deposit">Open phone portal</a>').replace("{PRESET}",esc(d.preset==="custom"?"Custom":PRESETS[d.preset].name)));
+ $("#demoRows").innerHTML=d.recs.map(function(r){return"<tr><td>"+esc(r.note)+"</td><td><code>"+esc(r.roomNo&&r.arr<0?"Room "+r.roomNo:r.ref)+"</code></td><td><code>"+esc(r.last)+"</code></td><td>"+esc(r.status)+"</td></tr>"}).join("");
+ document.querySelectorAll("[data-copy]").forEach(function(btn){btn.addEventListener("click",function(){var t=document.getElementById(btn.dataset.copy).innerText;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){btn.textContent="Copied"}).catch(function(){btn.textContent="Select and copy"})})})}
 
 /* ---------- start ---------- */
-function start(){$("#app").classList.remove("wide");
+function start(){$("#app").classList.remove("wide");$("#app").classList.remove("mob");
  if(MODE==="checkin"){$("#topNote").innerHTML="<b>Check-in</b>With Clara";ciFind();touch()}
  else if(MODE==="checkout"){$("#topNote").innerHTML="<b>Check-out</b>With Clara";coFind();touch()}
  else if(MODE==="staff"){importFromHash();staff()}
+ else if(MODE==="mobile")mobile();
  else launcher()}
 start();
 })();
 </script>
-
-
 </body>
 </html>
