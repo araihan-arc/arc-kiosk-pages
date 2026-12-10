@@ -18,6 +18,7 @@
     index.html?mode=staff      simulated front-desk view + demo hotel capabilities (presets A/B/C)
     index.html?mode=mobile&task=identity|payment|key|all&session=…   guest phone portal (opened by QR)
     index.html                 launcher + demo data + notes (browser testing only)
+  index.html?mode=demo       demo menu: presets, presenter controls, every scenario (presenter KM entry)
   Optional: &view=kiosk | &view=m · &timeout=90 · &preset=a|b|c
   Presenter panel on the kiosk: tap the Carlton logo three times (presets, presenter controls on/off, reset).
   &presenter=1 / &presenter=0 also switches the presenter controls on this browser.
@@ -188,6 +189,8 @@ html.k .pres button{font-size:15px;padding:10px 16px}
 .mob{max-width:520px}
 .opt>span.ok{color:var(--ok);font-weight:700;flex:none}.opt>span.wait{color:var(--warn);font-weight:700;flex:none}.opt>span.no{color:var(--bad);font-weight:700;flex:none}.opt>span.na{color:var(--muted);font-weight:600;flex:none}
 
+.hublink{text-decoration:none;color:var(--ink)}.hublink .go{font-size:30px;color:var(--plum);flex:none}
+.backchip{text-decoration:none;font-size:13px;letter-spacing:0;text-transform:none;padding:8px 14px;display:inline-block}html.k .backchip{font-size:16px}
 /* ---- v3: review fixes — contrast, sentence-case buttons, actions next to content on the kiosk ---- */
 :root{--muted:#6B6663;--ink2:#5C534F}
 .btn{text-transform:none;letter-spacing:.01em}
@@ -310,6 +313,8 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){retur
 (function(){var v=(Q.get("view")||"").toLowerCase();var k=v==="kiosk"||v==="k",m=v==="m"||v==="mobile"||v==="phone";
  if(!k&&!m){m=window.innerWidth<760;k=!m}if(MODE==="mobile"){k=false;m=true}document.documentElement.classList.toggle("k",k);document.documentElement.classList.toggle("m",m)})();
 var KIOSK=document.documentElement.classList.contains("k");
+var FROM_DEMO=Q.get("from")==="demo";
+function hubUrl(){return "?mode=demo"+(Q.get("view")?"&view="+encodeURIComponent(Q.get("view")):"")}
 
 /* =====================================================================
    DEMO HOTEL CAPABILITIES — presets A/B/C, editable in the front-desk
@@ -483,7 +488,7 @@ var CO_STEPS=["Find stay","Verify","Review & check out","Done"];
 function prog(list,name){var i=Math.max(0,list.indexOf(name));$("#progWrap").innerHTML='<div class="prog">'+list.map(function(_,k){return'<i class="'+(k<i?"done":k===i?"on":"")+'"></i>'}).join("")+'</div><div class="stepname">Step '+(i+1)+" of "+list.length+" · "+list[i]+"</div>"}
 function bar(btns){var b=$("#bar");if(!btns){b.classList.add("hide");$("#barIn").innerHTML="";place();return}b.classList.remove("hide");
  $("#barIn").innerHTML=btns.map(function(x){return x==="|"?'<span class="spacer"></span>':'<button type="button" class="btn '+(x.ghost?"ghost":"")+(x.grow?" grow":"")+'" data-act="'+x.act+'"'+(x.dis?" disabled":"")+">"+esc(x.label)+"</button>"}).join("");place()}
-function view(html){hideOsk();stopPoll();clearInterval(REL);S.longWait=false;$("#app").innerHTML=html;window.scrollTo(0,0);touch()}
+function view(html){hideOsk();stopPoll();clearInterval(REL);S.longWait=false;$("#app").innerHTML=html;window.scrollTo(0,0);touch();backChip()}
 function loading(t){view('<div class="spin"></div><p class="lead center">'+esc(t)+"</p>");bar(null)}
 
 /* ---------- on-screen keyboard (kiosk) ---------- */
@@ -516,7 +521,7 @@ $("#idleStay").addEventListener("click",function(){clearInterval(cdT);$("#idle")
 ["pointerdown","keydown"].forEach(function(ev){document.addEventListener(ev,touch,{passive:true})});
 
 /* Done / reset. If the kiosk exposes ARC.close() (see ARC_BRIDGE_PROBE.html) it is used; otherwise the card resets. */
-function finish(timeout){stopPoll();clearInterval(REL);newSession();if(!timeout){try{if(window.ARC&&typeof window.ARC.close==="function"){window.ARC.close();return}}catch(e){}}start()}
+function finish(timeout){stopPoll();clearInterval(REL);newSession();if(FROM_DEMO){location.href=hubUrl();return}if(!timeout){try{if(window.ARC&&typeof window.ARC.close==="function"){window.ARC.close();return}}catch(e){}}start()}
 
 /* ---------- hidden presenter panel: tap the Carlton logo three times ---------- */
 var taps=0,tapT=null;
@@ -561,7 +566,8 @@ function ciFind(){S.step=0;prog(CI_STEPS,"Find booking");
  '<div class="field"><label>Booking reference</label><input data-osk="alpha" data-max="10" id="ref" placeholder="e.g. CTL-10286" autocomplete="off"></div>'+
  '<div class="field"><label>Last name</label><input data-osk="alpha" data-max="30" id="last" placeholder="As on your booking" autocomplete="off"></div>'+
  '<p class="note">Your reference is in your confirmation email. <span class="sim">Demo</span> <button type="button" class="chip" data-act="fillA" style="padding:6px 12px;margin-left:6px">Use demo booking</button></p>');
- bindInputs();refreshBar=function(){var a=($("#ref")||{}).value||"",b=($("#last")||{}).value||"";bar([{label:"Finish at reception",act:"assist0",ghost:1},"|",{label:"Find my booking",act:"find",dis:a.length<4||b.length<2}])};refreshBar()}
+ bindInputs();if(Q.get("ref")&&!S.prefilled){S.prefilled=true;$("#ref").value=Q.get("ref").toUpperCase();$("#last").value=(Q.get("last")||"").toUpperCase()}
+ refreshBar=function(){var a=($("#ref")||{}).value||"",b=($("#last")||{}).value||"";bar([{label:"Finish at reception",act:"assist0",ghost:1},"|",{label:"Find my booking",act:"find",dis:a.length<4||b.length<2}])};refreshBar()}
 var NATS=["Singapore","Malaysia","Indonesia","China","Japan","France","Australia","Other"];
 function ciConfirm(){S.step=2;var r=SimPMS.get(S.id);prog(CI_STEPS,"Confirm stay");
  if(r.group){return SimPMS.handoff(r.id,"Group booking, not eligible for self check-in").then(function(h){assistScreen(h,"Group bookings are completed with our reception team.")})}
@@ -669,7 +675,8 @@ function coFind(){S.step=0;prog(CO_STEPS,"Find stay");
  '<div class="field"><label>Room number</label><input data-osk="num" data-max="4" id="room" placeholder="e.g. 1208" autocomplete="off" inputmode="numeric"></div>'+
  '<div class="field"><label>Last name</label><input data-osk="alpha" data-max="30" id="last" placeholder="As on your booking" autocomplete="off"></div>'+
  '<p class="note"><span class="sim">Demo</span> <button type="button" class="chip" data-act="fillD" style="padding:6px 12px">Room 1208 · Lim</button> <button type="button" class="chip" data-act="fillE" style="padding:6px 12px">Room 0915 · Sato</button></p>');
- bindInputs();refreshBar=function(){var a=($("#room")||{}).value||"",b=($("#last")||{}).value||"";bar([{label:"Finish at reception",act:"assist0",ghost:1},"|",{label:"Find my stay",act:"coLookup",dis:a.length<3||b.length<2}])};refreshBar()}
+ bindInputs();if(Q.get("room")&&!S.prefilled){S.prefilled=true;$("#room").value=Q.get("room");$("#last").value=(Q.get("last")||"").toUpperCase()}
+ refreshBar=function(){var a=($("#room")||{}).value||"",b=($("#last")||{}).value||"";bar([{label:"Finish at reception",act:"assist0",ghost:1},"|",{label:"Find my stay",act:"coLookup",dis:a.length<3||b.length<2}])};refreshBar()}
 function coBill(){S.step=2;prog(CO_STEPS,"Review & check out");var r=SimPMS.get(S.id),bal=balanceOf(r),c=cfg();if(S.emailInv==null)S.emailInv=true;
  view('<h1 class="t">Review and check out</h1><p class="lead">'+esc(r.first+" "+r.last)+" · "+day(r.arr)+" → "+day(r.dep)+'</p><div class="card"><table class="folio">'+
  r.folio.map(function(l){return"<tr><td>"+esc(l[0])+'</td><td class="a">'+(l[2]?money(l[2]):esc(l[1]))+"</td></tr>"}).join("")+
@@ -921,13 +928,42 @@ function launcher(){$("#topNote").innerHTML="<b>Demo launcher</b>Not shown to gu
  document.querySelectorAll("[data-copy]").forEach(function(btn){btn.addEventListener("click",function(){var t=document.getElementById(btn.dataset.copy).innerText;
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){btn.textContent="Copied"}).catch(function(){btn.textContent="Select and copy"})})})}
 
+/* =====================================================================
+   DEMO MENU (?mode=demo) — one KM entry that opens every scenario.
+   Presenter use only; the guest-facing KM entries open check-in / check-out directly.
+   ===================================================================== */
+function hub(){$("#topNote").innerHTML="<b>Demo menu</b>Presenter";$("#progWrap").innerHTML="";var d=load();
+ var go=function(q,label,sub){return'<a class="opt hublink" href="?'+q+'&from=demo'+(Q.get("view")?"&view="+encodeURIComponent(Q.get("view")):"")+'"><span>'+label+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:3px">'+sub+'</small></span><span class="go">›</span></a>'};
+ view('<h1 class="t">Clara check-in &amp; check-out</h1><p class="lead">Demo menu for presenting. Fictional guests and a simulated hotel system; nothing here is Carlton’s live data.</p>'+
+ '<div class="lbl" style="margin:6px 0 10px">1 · Hotel setup to show</div><div class="presets">'+Object.keys(PRESETS).map(function(k){return'<button type="button" data-hpreset="'+k+'" aria-pressed="'+(d.preset===k)+'">'+esc(PRESETS[k].name)+"<small>"+esc(PRESETS[k].desc)+"</small></button>"}).join("")+"</div>"+
+ '<label class="tog" style="margin:14px 0 4px"><input type="checkbox" id="hpres"'+(presenterOn()?" checked":"")+'> Presenter controls on guest screens (simulate what the phone sends back)</label>'+
+ '<div class="lbl" style="margin:22px 0 10px">2 · Check-in scenarios</div><div class="opts">'+
+ go("mode=checkin&ref=CTL-10286&last=TAN","James Tan · room ready","The standard journey for the selected setup")+
+ go("mode=checkin&ref=CTL-10288&last=MARTIN","Sophie Martin · room charges + deposit","S$880 room charges and a S$200 deposit hold")+
+ go("mode=checkin&ref=CTL-10287&last=WONG","Mei Ling Wong · room not ready","Registration now, room status on the phone")+
+ go("mode=checkin&ref=CTL-10289&last=CHEN","Wei Chen · group booking","Not eligible for self check-in, handed to reception")+
+ go("mode=checkin","Blank check-in","Exactly what a guest sees")+"</div>"+
+ '<div class="lbl" style="margin:22px 0 10px">3 · Check-out scenarios</div><div class="opts">'+
+ go("mode=checkout&room=1208&last=LIM","Daniel Lim · room 1208","Zero balance, express check-out")+
+ go("mode=checkout&room=0915&last=SATO","Yuki Sato · room 0915","S$86.40 balance, pay on the phone")+"</div>"+
+ '<div class="lbl" style="margin:22px 0 10px">4 · Other views</div><div class="opts">'+
+ go("mode=staff","Front desk","What reception sees and has left to do")+
+ go("mode=mobile&task=all&tasks=id,pay&deposit=200.00&key=physical&b=286&session=S-DEMO01","Guest phone portal","What opens on the guest’s phone (shown on this screen)")+"</div>"+
+ '<p class="note" style="margin-top:18px">Verification code for every guest: <b>2468</b>. Each scenario returns here when it ends. Reset the data between demos.</p>');
+ bar([{label:"Reset demo data",act:"hReset",ghost:1},"|",{label:"Start check-in",act:"hStart"}])}
+document.addEventListener("click",function(e){if(MODE!=="demo")return;var p=e.target.closest("[data-hpreset]");if(p){applyPreset(p.dataset.hpreset);hub();return}
+ var a=e.target.closest("[data-act]");if(!a)return;if(a.dataset.act==="hReset"){SimPMS.reset();a.textContent="Demo data reset ✓"}else if(a.dataset.act==="hStart")location.href="?mode=checkin&ref=CTL-10286&last=TAN&from=demo"+(Q.get("view")?"&view="+encodeURIComponent(Q.get("view")):"")});
+document.addEventListener("change",function(e){if(MODE==="demo"&&e.target.id==="hpres")setPresenter(e.target.checked)});
+
 /* ---------- start ---------- */
+function backChip(){if(!FROM_DEMO||MODE==="demo")return;var t=$("#topNote");t.innerHTML='<a class="chip backchip" href="'+hubUrl()+'">‹ Demo menu</a>'}
 function start(){$("#app").classList.remove("wide");$("#app").classList.remove("mob");
  if(MODE==="checkin"){$("#topNote").innerHTML="<b>Check-in</b>With Clara";ciFind()}
  else if(MODE==="checkout"){$("#topNote").innerHTML="<b>Check-out</b>With Clara";coFind()}
  else if(MODE==="staff"){importFromHash();staff()}
  else if(MODE==="mobile")mobile();
- else launcher()}
+ else if(MODE==="demo")hub();
+ else launcher();backChip()}
 start();
 })();
 </script>
