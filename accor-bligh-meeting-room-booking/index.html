@@ -296,7 +296,7 @@
     <div class="done-wrap">
       <div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h1>Thanks. I've passed this on.</h1>
-      <p class="lede">Your meeting room request has been submitted to the office team.</p>
+      <p class="lede" id="doneLede">Your meeting room request has been submitted to the office team.</p>
 
       <div class="ticket">
         <div class="top">
@@ -329,7 +329,7 @@
 <script>
 /* ===================== CONFIG ===================== */
 // Apps Script Web app URL (ends with /exec). Empty = demo mode, nothing is sent.
-var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbybFsnerWOZEI108S5GAEYcAd4vd7fMi06ELcx3ZTtF-yrJPD8JQ3huzO-SaVBTFDcO3g/exec';
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw3RyN8ws7QgpmQeyO9B3H2E51Xa8rFFZ0RWZ4fbIVPB5cYSajX95qX6hDeuje5i7eAGw/exec';
 var OPEN = 7*60, CLOSE = 19*60, SLOT = 30;          // start times 7:00 am to 6:30 pm, every 30 min
 var DURATIONS = [30, 60, 90, 120];
 var DAYS_AHEAD = 20, DAYS_VISIBLE = 5, WEEKDAYS_ONLY = true;
@@ -480,15 +480,17 @@ var IDLE_RESET_SECONDS = 120, DONE_RESET_SECONDS = 30;
     var t=setTimeout(function(){ if(ctrl) ctrl.abort(); }, 20000);
     fetch(SCRIPT_URL,{method:'POST', body:JSON.stringify(data), signal:ctrl?ctrl.signal:undefined})
       .then(function(r){ return r.json(); })
-      .then(function(res){ clearTimeout(t); if(res&&res.ok) finish(res.reference,false); else fail(res&&res.error?res.error:'The request could not be sent.'); })
+      .then(function(res){ clearTimeout(t); if(res&&res.ok) finish(res.reference,false,res.copySent); else fail(res&&res.error?res.error:'The request could not be sent.'); })
       .catch(function(){ clearTimeout(t); fail('Connection problem. Please try again, or ask the concierge desk for help.'); });
   };
   function resetSend(){ $('send').disabled=false; $('send').innerHTML='Send request <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; }
   function fail(msg){ resetSend(); $('err').textContent=msg; $('err').classList.add('show'); }
 
   var doneTimer=null;
-  function finish(ref, demo){
+  function finish(ref, demo, copySent){
     $('ref').textContent=ref; $('demo').classList.toggle('show',demo);
+    $('doneLede').textContent = 'Your meeting room request has been submitted to the office team.' +
+      (copySent ? ' A copy is on its way to ' + $('email').value.trim() + '.' : '');
     fillDl($('receipt'), rows(true));
     show('s3'); resetSend();
     var left=DONE_RESET_SECONDS;
