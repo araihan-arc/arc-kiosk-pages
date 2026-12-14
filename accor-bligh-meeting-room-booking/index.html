@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Book a Meeting Room · 1 Bligh Street</title>
+<style>
+  :root{
+    --limestone:#F4F3EF; --stone-2:#EAE7DF; --line:#DCD7CC;
+    --charcoal:#202927; --muted:#6B726E;
+    --forest:#344D43; --forest-2:#2A3F37; --forest-soft:#E3EAE5;
+    --bronze:#AC9470; --bronze-soft:#F1EBE1;
+    --white:#FFFFFF; --warn:#8A5A12; --warn-soft:#FBF3E4; --err:#A1332B;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --r:16px;
+  }
+  /* 1rem = 28px on the 1080px kiosk, 16px on phones */
+  html{font-size:clamp(16px, 2.6vw, 28px)}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--sans); color:var(--charcoal); background:var(--limestone);
+    -webkit-tap-highlight-color:transparent; user-select:none; -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(rgba(32,41,39,.035) 1px, transparent 1px),
+      radial-gradient(rgba(32,41,39,.025) 1px, transparent 1px);
+    background-size:7px 7px, 11px 11px; background-position:0 0, 3px 5px;
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  .app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:1080px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  header{padding:2.1rem 2rem 1.1rem}
+  .eyebrow{display:flex;align-items:center;gap:.6rem;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .eyebrow .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--bronze)}
+  .eyebrow .sep{width:1.2rem;height:1px;background:var(--line)}
+  h1{font-family:var(--serif);font-weight:400;font-size:2.35rem;line-height:1.08;letter-spacing:-.01em;margin:.7rem 0 .5rem}
+  .lede{font-size:.78rem;line-height:1.5;color:var(--muted);margin:0;max-width:30rem}
+  .steps{display:flex;gap:.5rem;margin-top:1.1rem}
+  .steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+  .steps span.on{background:var(--forest)}
+
+  /* ---------- body ---------- */
+  main{flex:1;padding:0 2rem 1rem;display:flex;flex-direction:column;gap:.9rem}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1.05rem 1.15rem 1.2rem}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+  .panel-h h2{display:flex;align-items:center;gap:.55rem;font-size:.82rem;font-weight:600;margin:0}
+  .panel-h h2 svg{width:1.05rem;height:1.05rem;color:var(--bronze)}
+  .panel-h .aside{font-size:.62rem;color:var(--muted)}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* date strip */
+  .dates{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+  .chip-date{border:1.5px solid var(--line);background:var(--white);border-radius:14px;padding:.55rem 0 .6rem;
+             display:flex;flex-direction:column;align-items:center;gap:.08rem;transition:all .18s}
+  .chip-date .dow{font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .chip-date .dd{font-family:var(--serif);font-size:1.3rem;line-height:1.15}
+  .chip-date .mm{font-size:.56rem;color:var(--muted)}
+  .chip-date.sel{background:var(--forest);border-color:var(--forest);color:#fff}
+  .chip-date.sel .dow,.chip-date.sel .mm{color:#DCE6E0}
+  .date-nav{display:flex;gap:.4rem}
+  .icon-btn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--line);background:var(--white);
+            display:flex;align-items:center;justify-content:center}
+  .icon-btn svg{width:.8rem;height:.8rem}
+  .icon-btn:disabled{opacity:.35;cursor:default}
+
+  /* time grid */
+  .tgroup{font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:.2rem 0 .45rem}
+  .times{display:grid;grid-template-columns:repeat(6,1fr);gap:.42rem;margin-bottom:.7rem}
+  .chip{border:1.5px solid var(--line);background:var(--white);border-radius:12px;min-height:2.3rem;
+        font-size:.72rem;font-weight:500;transition:all .18s}
+  .chip.sel{background:var(--forest);border-color:var(--forest);color:#fff}
+  .chip:disabled{color:#BDBDB5;background:#F7F6F2;border-style:dashed;cursor:default}
+  .durations{display:grid;grid-template-columns:repeat(4,1fr);gap:.42rem}
+  .chip.dur{min-height:2.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+  .chip.dur small{font-size:.52rem;font-weight:400;opacity:.8}
+
+  /* attendees + room */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  .stepper button{width:2.6rem;height:2.6rem;border-radius:50%;border:1.5px solid var(--forest);background:var(--white);
+                  color:var(--forest);display:flex;align-items:center;justify-content:center}
+  .stepper button svg{width:1rem;height:1rem}
+  .stepper button:active{transform:scale(.94)}
+  .stepper .count{font-family:var(--serif);font-size:2.1rem;line-height:1;min-width:2.2ch;text-align:center}
+  .elig{margin-top:.7rem;font-size:.62rem;border-radius:10px;padding:.45rem .6rem;display:flex;gap:.45rem;align-items:center}
+  .elig svg{width:.8rem;height:.8rem;flex:none}
+  .elig.ok{background:var(--forest-soft);color:var(--forest)}
+  .elig.no{background:var(--warn-soft);color:var(--warn)}
+
+  .field label{display:block;font-size:.66rem;font-weight:600;margin:0 0 .4rem}
+  .field label .opt{font-weight:400;color:var(--muted)}
+  .field + .field{margin-top:.85rem}
+  input,textarea{width:100%;font:inherit;font-size:.9rem;color:var(--charcoal);background:var(--limestone);
+        border:1.5px solid var(--line);border-radius:12px;padding:.7rem .85rem;min-height:2.9rem;outline:none;
+        user-select:text;-webkit-appearance:none;appearance:none;transition:border-color .18s, background .18s}
+  textarea{min-height:4.4rem;resize:none;line-height:1.4}
+  input:focus,textarea:focus{border-color:var(--forest);background:#fff}
+  input::placeholder,textarea::placeholder{color:#A6A79F}
+  .help{font-size:.58rem;color:var(--muted);margin-top:.35rem}
+  .bad{border-color:var(--err)!important;background:#FDF5F4!important}
+  .bad-msg{display:none;font-size:.58rem;color:var(--err);margin-top:.35rem}
+  .bad + .bad-msg{display:block}
+
+  /* review card (screen 2) */
+  .review{display:grid;grid-template-columns:1fr 1fr;gap:.2rem 1rem}
+  .review div{padding:.45rem 0;border-bottom:1px solid var(--stone-2)}
+  .review dt{font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .review dd{margin:.15rem 0 0;font-size:.82rem;font-weight:600;word-break:break-word}
+  .link{background:none;border:0;color:var(--forest);font-size:.66rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0}
+
+  /* ---------- bottom bar ---------- */
+  .bar{position:sticky;bottom:0;background:var(--charcoal);color:#fff;padding:1rem 2rem calc(1.1rem + env(safe-area-inset-bottom));
+       display:flex;align-items:center;gap:1rem;box-shadow:0 -10px 30px rgba(32,41,39,.18)}
+  .sum{flex:1;min-width:0}
+  .sum .k{font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:var(--bronze)}
+  .sum .v{font-family:var(--serif);font-size:1.15rem;line-height:1.2;margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum .s{font-size:.62rem;color:#B9C0BC;margin-top:.12rem}
+  .cta{border:0;border-radius:14px;background:var(--bronze);color:var(--charcoal);font-weight:700;font-size:.82rem;
+       min-height:3.3rem;padding:0 1.3rem;display:flex;align-items:center;gap:.5rem;white-space:nowrap;transition:transform .12s, opacity .18s}
+  .cta svg{width:.9rem;height:.9rem}
+  .cta:active:not(:disabled){transform:scale(.97)}
+  .cta:disabled{opacity:.4;cursor:default}
+  .ghost{background:transparent;border:1.5px solid #4A5651;color:#fff;border-radius:14px;min-height:3.3rem;padding:0 1rem;font-weight:600;font-size:.74rem}
+  .err{display:none;background:#FDF0EE;border:1px solid #EFC3BE;color:var(--err);border-radius:12px;padding:.65rem .85rem;font-size:.66rem}
+  .err.show{display:block}
+  .spin{width:.9rem;height:.9rem;border:3px solid rgba(32,41,39,.25);border-top-color:var(--charcoal);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ---------- screens ---------- */
+  .screen{display:none;flex-direction:column;flex:1}
+  .screen.on{display:flex;animation:in .26s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- confirmation ---------- */
+  .done-wrap{flex:1;padding:2.6rem 2rem 2rem;display:flex;flex-direction:column}
+  .seal{width:4.2rem;height:4.2rem;border-radius:50%;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center;
+        box-shadow:0 0 0 .55rem var(--forest-soft)}
+  .seal svg{width:1.9rem;height:1.9rem}
+  .done-wrap h1{margin-top:1.4rem}
+  .ticket{margin-top:1.3rem;background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .ticket .top{background:var(--forest);color:#fff;padding:.9rem 1.15rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+  .ticket .top .k{font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:#C9D6CF}
+  .ticket .top .ref{font-family:var(--serif);font-size:1.25rem;letter-spacing:.02em}
+  .ticket .top .badge{font-size:.56rem;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:.25rem .7rem}
+  .ticket .body{padding:.4rem 1.15rem .8rem}
+  .ticket .demo{display:none;margin:.6rem 1.15rem 0;background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:.45rem .7rem;font-size:.6rem}
+  .ticket .demo.show{display:block}
+  .checklist{margin-top:1rem;background:var(--bronze-soft);border-radius:var(--r);padding:1rem 1.15rem}
+  .checklist h3{font-size:.7rem;margin:0 0 .6rem;font-weight:700}
+  .checklist li{list-style:none;display:flex;gap:.6rem;align-items:flex-start;font-size:.72rem;line-height:1.35;padding:.38rem 0}
+  .checklist li svg{width:.95rem;height:.95rem;color:var(--forest);flex:none;margin-top:.08rem}
+  .checklist ul{margin:0;padding:0}
+  .done-foot{margin-top:auto;padding-top:1.3rem;display:flex;flex-direction:column;gap:.6rem}
+  .done-foot .cta{justify-content:center;background:var(--forest);color:#fff;width:100%}
+  .timer{text-align:center;font-size:.58rem;color:var(--muted)}
+  .privacy{font-size:.58rem;color:var(--muted);text-align:center;margin:.2rem 0 0}
+
+  @media (max-width:600px){
+    header{padding:1.4rem 1.1rem .8rem}
+    main{padding:0 1.1rem .8rem}
+    h1{font-size:1.9rem}
+    .times{grid-template-columns:repeat(4,1fr)}
+    .row2{grid-template-columns:1fr}
+    .bar{padding:.8rem 1.1rem calc(.9rem + env(safe-area-inset-bottom))}
+    .sum .v{font-size:1rem}
+    .done-wrap{padding:1.8rem 1.1rem 1.4rem}
+    .review{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= SCREEN 1 · MEETING ================= -->
+  <section class="screen on" id="s1">
+    <header>
+      <div class="eyebrow"><span class="dot"></span>Concierge Sam<span class="sep"></span>Level 23 · 1 Bligh Street</div>
+      <h1>Make room for your next meeting.</h1>
+      <p class="lede">Choose when you are meeting and how many people are joining. I'll pass your request to the office team.</p>
+      <div class="steps"><span class="on"></span><span></span></div>
+    </header>
+
+    <main>
+      <div class="panel">
+        <div class="panel-h">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Date</h2>
+          <div class="date-nav">
+            <button class="icon-btn" id="dPrev" aria-label="Earlier dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="icon-btn" id="dNext" aria-label="Later dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="dates" id="dates"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Start time</h2>
+          <span class="aside">Core hours 7:00 am to 7:00 pm</span>
+        </div>
+        <div class="tgroup">Morning</div>
+        <div class="times" id="tAm"></div>
+        <div class="tgroup">Afternoon</div>
+        <div class="times" id="tPm"></div>
+        <div class="tgroup">Duration</div>
+        <div class="durations" id="durs"></div>
+      </div>
+
+      <div class="row2">
+        <div class="panel">
+          <div class="panel-h">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c3 .2 5.5 2.6 5.5 5.7"/></svg>Attendees</h2>
+          </div>
+          <div class="stepper">
+            <button id="minus" aria-label="Fewer attendees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/></svg></button>
+            <div class="count num" id="count">4</div>
+            <button id="plus" aria-label="More attendees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <div class="elig ok" id="elig"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5a2 2 0 0 1 2-2h8l4 4v14"/><path d="M2 21h20M14 3v4h4"/><circle cx="12" cy="13" r=".9" fill="currentColor"/></svg>Room</h2>
+          </div>
+          <div class="field">
+            <input id="room" maxlength="120" placeholder="Room name" autocomplete="off">
+            <div class="bad-msg">Please enter the room you would like.</div>
+            <div class="help">As it appears on the calendar.</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="bar">
+      <div class="sum">
+        <div class="k">Your meeting</div>
+        <div class="v num" id="sumV">Select a time</div>
+        <div class="s num" id="sumS"></div>
+      </div>
+      <button class="cta" id="next" disabled>Continue
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 2 · DETAILS ================= -->
+  <section class="screen" id="s2">
+    <header>
+      <div class="eyebrow"><span class="dot"></span>Concierge Sam<span class="sep"></span>Level 23 · 1 Bligh Street</div>
+      <h1>Almost there.</h1>
+      <p class="lede">Tell me who the request is from, then check the details below.</p>
+      <div class="steps"><span class="on"></span><span class="on"></span></div>
+    </header>
+
+    <main>
+      <div class="panel">
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" maxlength="120" autocomplete="name" placeholder="Full name">
+          <div class="bad-msg">Please enter your name.</div>
+        </div>
+        <div class="field">
+          <label for="email">Work email</label>
+          <input id="email" type="email" inputmode="email" maxlength="160" autocomplete="email" placeholder="name@accor.com">
+          <div class="bad-msg">Please enter a valid email address.</div>
+        </div>
+        <div class="field">
+          <label for="notes">Notes <span class="opt">(optional)</span></label>
+          <textarea id="notes" maxlength="400" placeholder="For example: video call setup, catering, visitors attending"></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Your request</h2>
+          <button class="link" id="edit">Edit</button>
+        </div>
+        <dl class="review" id="review"></dl>
+      </div>
+
+      <div class="err" id="err"></div>
+      <p class="privacy">Your details are shared only with the Accor office team to arrange this request.</p>
+    </main>
+
+    <div class="bar">
+      <button class="ghost" id="back">Back</button>
+      <div class="sum"></div>
+      <button class="cta" id="send">Send request
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 3 · DONE ================= -->
+  <section class="screen" id="s3">
+    <div class="done-wrap">
+      <div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1>Thanks. I've passed this on.</h1>
+      <p class="lede">Your meeting room request has been submitted to the office team.</p>
+
+      <div class="ticket">
+        <div class="top">
+          <div><div class="k">Request reference</div><div class="ref num" id="ref"></div></div>
+          <div class="badge">Request submitted</div>
+        </div>
+        <div class="demo" id="demo">Demo mode: this request was not sent to anyone.</div>
+        <div class="body"><dl class="review" id="receipt"></dl></div>
+      </div>
+
+      <div class="checklist">
+        <h3>Before your meeting</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Include the meeting room in your calendar invite. That confirms the booking.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Arrive a little early to check the IT equipment is working.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>For any IT issues, contact IT TAC.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/></svg>Leave the room neat and tidy when you finish.</li>
+        </ul>
+      </div>
+
+      <div class="done-foot">
+        <button class="cta" id="done">Done</button>
+        <div class="timer" id="timer"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ===================== CONFIG ===================== */
+// Apps Script Web app URL (ends with /exec). Empty = demo mode, nothing is sent.
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbybFsnerWOZEI108S5GAEYcAd4vd7fMi06ELcx3ZTtF-yrJPD8JQ3huzO-SaVBTFDcO3g/exec';
+var OPEN = 7*60, CLOSE = 19*60, SLOT = 30;          // start times 7:00 am to 6:30 pm, every 30 min
+var DURATIONS = [30, 60, 90, 120];
+var DAYS_AHEAD = 20, DAYS_VISIBLE = 5, WEEKDAYS_ONLY = true;
+var MIN_PEOPLE = 4, MAX_PEOPLE = 60;
+var IDLE_RESET_SECONDS = 120, DONE_RESET_SECONDS = 30;
+
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var source = /[?&]src=qr\b/.test(location.search) ? 'qr' : 'kiosk';
+  var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var state;
+
+  /* ---------- helpers ---------- */
+  function pad(n){ return (n<10?'0':'')+n; }
+  function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function hhmm(m){ return pad(Math.floor(m/60))+':'+pad(m%60); }
+  function nice(m){ var h=Math.floor(m/60), mm=m%60; return (h%12||12)+':'+pad(mm)+(h<12?' am':' pm'); }
+  function niceShort(m){ var h=Math.floor(m/60), mm=m%60; return (h%12||12)+':'+pad(mm); }
+  function durLabel(d){ return d<60 ? d+' min' : (d%60 ? (d/60).toFixed(1).replace('.0','')+' hr' : (d/60)+(d===60?' hour':' hours')); }
+  function dateLong(d){ return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; }
+  function nowMin(){ var n=new Date(); return n.getHours()*60+n.getMinutes(); }
+  function isToday(d){ return iso(d)===iso(new Date()); }
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  /* ---------- dates ---------- */
+  var dayList = [];
+  function buildDays(){
+    dayList = []; var d = new Date(); d.setHours(0,0,0,0);
+    // skip today if no start slot is left
+    if (nowMin() > CLOSE - SLOT) d.setDate(d.getDate()+1);
+    while (dayList.length < DAYS_AHEAD){
+      if (!WEEKDAYS_ONLY || (d.getDay()!==0 && d.getDay()!==6)) dayList.push(new Date(d));
+      d.setDate(d.getDate()+1);
+    }
+  }
+  function renderDates(){
+    var box=$('dates'); box.innerHTML='';
+    dayList.slice(state.dOff, state.dOff+DAYS_VISIBLE).forEach(function(d){
+      var b=el('button','chip-date'+(iso(d)===iso(state.date)?' sel':''),
+        '<span class="dow">'+(isToday(d)?'Today':DOW[d.getDay()])+'</span><span class="dd num">'+d.getDate()+'</span><span class="mm">'+MON[d.getMonth()]+'</span>');
+      b.onclick=function(){ state.date=d; if(state.start!=null && !startOk(state.start)) state.start=null; renderAll(); };
+      box.appendChild(b);
+    });
+    $('dPrev').disabled = state.dOff===0;
+    $('dNext').disabled = state.dOff+DAYS_VISIBLE>=dayList.length;
+  }
+  $('dPrev').onclick=function(){ state.dOff=Math.max(0,state.dOff-DAYS_VISIBLE); renderDates(); };
+  $('dNext').onclick=function(){ state.dOff=Math.min(dayList.length-DAYS_VISIBLE,state.dOff+DAYS_VISIBLE); renderDates(); };
+
+  /* ---------- times ---------- */
+  function startOk(m){ return !(isToday(state.date) && m <= nowMin()); }
+  function renderTimes(){
+    var am=$('tAm'), pm=$('tPm'); am.innerHTML=''; pm.innerHTML='';
+    for (var m=OPEN; m<=CLOSE-SLOT; m+=SLOT){
+      (function(m){
+        var b=el('button','chip num'+(state.start===m?' sel':''), niceShort(m));
+        b.disabled=!startOk(m);
+        b.onclick=function(){ state.start=m; if(m+state.dur>CLOSE) state.dur=CLOSE-m; renderAll(); };
+        (m<12*60?am:pm).appendChild(b);
+      })(m);
+    }
+    var ds=$('durs'); ds.innerHTML='';
+    DURATIONS.forEach(function(d){
+      var b=el('button','chip dur'+(state.dur===d?' sel':''), '<span>'+durLabel(d)+'</span>'+(state.start!=null?'<small class="num">until '+nice(state.start+d)+'</small>':''));
+      b.disabled = state.start!=null && state.start+d>CLOSE;
+      b.onclick=function(){ state.dur=d; renderAll(); };
+      ds.appendChild(b);
+    });
+  }
+
+  /* ---------- attendees ---------- */
+  function renderPeople(){
+    $('count').textContent=state.people;
+    var e=$('elig'), ok=state.people>=MIN_PEOPLE;
+    e.className='elig '+(ok?'ok':'no');
+    e.innerHTML = ok
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Bookable room'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>No booking needed. Use any free small room or focus pod.';
+  }
+  $('minus').onclick=function(){ state.people=Math.max(1,state.people-1); renderAll(); };
+  $('plus').onclick=function(){ state.people=Math.min(MAX_PEOPLE,state.people+1); renderAll(); };
+  $('room').addEventListener('input',function(){ state.room=this.value; this.classList.remove('bad'); renderSummary(); });
+
+  /* ---------- summary bar ---------- */
+  function renderSummary(){
+    var v=$('sumV'), s=$('sumS'), next=$('next');
+    if (state.people<MIN_PEOPLE){
+      v.textContent='No booking needed'; s.textContent='Meetings of 3 or fewer use any free small room.';
+      next.disabled=true; return;
+    }
+    if (state.start==null){
+      v.textContent=dateLong(state.date); s.textContent='Select a start time';
+      next.disabled=true; return;
+    }
+    var e=state.start+state.dur, same=(state.start<720)===(e<720);
+    v.textContent=dateLong(state.date)+' · '+(same?niceShort(state.start):nice(state.start))+' to '+nice(e);
+    s.textContent=durLabel(state.dur)+' · '+state.people+' people'+(state.room.trim()?' · '+state.room.trim():'');
+    next.disabled=false;
+  }
+
+  function renderAll(){ renderDates(); renderTimes(); renderPeople(); renderSummary(); }
+
+  /* ---------- navigation ---------- */
+  function show(id){
+    ['s1','s2','s3'].forEach(function(s){ $(s).classList.toggle('on', s===id); });
+    window.scrollTo(0,0);
+  }
+  function rows(includeContact){
+    var r=[
+      ['Date', DOW[state.date.getDay()]+' '+state.date.getDate()+' '+MON[state.date.getMonth()]+' '+state.date.getFullYear()],
+      ['Time', nice(state.start)+' to '+nice(state.start+state.dur)],
+      ['Room', state.room.trim()],
+      ['Attendees', state.people+' people']
+    ];
+    if (includeContact){ r.push(['Name', $('name').value.trim()]); r.push(['Email', $('email').value.trim()]); }
+    if ($('notes').value.trim()) r.push(['Notes', $('notes').value.trim()]);
+    return r;
+  }
+  function fillDl(dl, r){
+    dl.innerHTML = r.map(function(x){ return '<div><dt>'+esc(x[0])+'</dt><dd class="num">'+esc(x[1])+'</dd></div>'; }).join('');
+  }
+
+  $('next').onclick=function(){
+    if (!state.room.trim()){ $('room').classList.add('bad'); $('room').focus(); return; }
+    fillDl($('review'), rows(false)); show('s2');
+  };
+  $('edit').onclick=$('back').onclick=function(){ $('err').classList.remove('show'); show('s1'); };
+  ['name','email'].forEach(function(id){ $(id).addEventListener('input',function(){ this.classList.remove('bad'); }); });
+  $('notes').addEventListener('input',function(){ fillDl($('review'), rows(false)); });
+
+  /* ---------- submit ---------- */
+  $('send').onclick=function(){
+    var okName=$('name').value.trim().length>=2, okMail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim());
+    $('name').classList.toggle('bad',!okName); $('email').classList.toggle('bad',!okMail);
+    if(!okName||!okMail) return;
+
+    var data={ name:$('name').value.trim(), email:$('email').value.trim(), room:state.room.trim(),
+      date:iso(state.date), start:hhmm(state.start), end:hhmm(state.start+state.dur),
+      attendees:state.people, notes:$('notes').value.trim(), source:source };
+
+    var btn=$('send'); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Sending';
+    $('err').classList.remove('show');
+
+    if (!SCRIPT_URL){ setTimeout(function(){ finish('DEMO', true); }, 700); return; }
+    var ctrl=window.AbortController?new AbortController():null;
+    var t=setTimeout(function(){ if(ctrl) ctrl.abort(); }, 20000);
+    fetch(SCRIPT_URL,{method:'POST', body:JSON.stringify(data), signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){ return r.json(); })
+      .then(function(res){ clearTimeout(t); if(res&&res.ok) finish(res.reference,false); else fail(res&&res.error?res.error:'The request could not be sent.'); })
+      .catch(function(){ clearTimeout(t); fail('Connection problem. Please try again, or ask the concierge desk for help.'); });
+  };
+  function resetSend(){ $('send').disabled=false; $('send').innerHTML='Send request <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; }
+  function fail(msg){ resetSend(); $('err').textContent=msg; $('err').classList.add('show'); }
+
+  var doneTimer=null;
+  function finish(ref, demo){
+    $('ref').textContent=ref; $('demo').classList.toggle('show',demo);
+    fillDl($('receipt'), rows(true));
+    show('s3'); resetSend();
+    var left=DONE_RESET_SECONDS;
+    var tick=function(){ $('timer').textContent='This screen clears in '+left+' seconds.'; };
+    tick(); clearInterval(doneTimer);
+    doneTimer=setInterval(function(){ left--; tick(); if(left<=0) reset(); },1000);
+  }
+  $('done').onclick=function(){ reset(); };
+
+  /* ---------- reset + idle ---------- */
+  function reset(){
+    clearInterval(doneTimer);
+    buildDays();
+    state={ date:dayList[0], dOff:0, start:null, dur:60, people:MIN_PEOPLE, room:'' };
+    ['room','name','email','notes'].forEach(function(id){ $(id).value=''; $(id).classList.remove('bad'); });
+    $('err').classList.remove('show'); resetSend();
+    renderAll(); show('s1');
+  }
+  var idle=null;
+  function poke(){
+    if (source!=='kiosk') return;
+    clearTimeout(idle);
+    idle=setTimeout(function(){ if(!$('s3').classList.contains('on')) reset(); }, IDLE_RESET_SECONDS*1000);
+  }
+  ['touchstart','mousedown','keydown','input'].forEach(function(t){ document.addEventListener(t,poke,{passive:true}); });
+
+  reset(); poke();
+})();
+</script>
+</body>
+</html>
